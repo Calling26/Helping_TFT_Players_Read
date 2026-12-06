@@ -1,21 +1,16 @@
 """
-TFTdle Data Scraper
-Fetches all historical TFT set champion data from CommunityDragon and writes
-frontend/tftdle_champions.json for the TFTdle daily champion-guessing game mode.
+TFTdle Data Scraper (Official Riot Data Dragon Only)
+Fetches Set 19 champions from ddragon.leagueoflegends.com and writes
+frontend/tftdle_champions.json.
 """
 
 import json
 import os
-import sys
 import urllib.request
 
-CDRAGON_URL = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json"
-CDRAGON_GAME_BASE = "https://raw.communitydragon.org/latest/game/"
+DDRAGON_VERSIONS_URL = "https://ddragon.leagueoflegends.com/api/versions.json"
 OUTPUT_FILE = os.path.join("frontend", "tftdle_champions.json")
 
-# ---------------------------------------------------------------------------
-# Gender mapping (provided by project spec)
-# ---------------------------------------------------------------------------
 GENDER_MAP = {
     "Aatrox": "Male", "Ahri": "Female", "Akali": "Female", "Akshan": "Male",
     "Alistar": "Male", "Ambessa": "Female", "Amumu": "Male", "Anivia": "Female",
@@ -79,144 +74,65 @@ def get_champion_gender(raw_name: str) -> str:
     return "Other"
 
 
-def normalize_icon(path: str, api_name: str) -> str:
-    """Return a full CDragon URL for a champion portrait.
-
-    Preference: squareIcon (square tile) over icon (splash).
-    If the path is a hash token (starts with '{'), fall back to a guessed
-    URL constructed from the apiName.
-    """
-    if path and not path.startswith("{"):
-        p = path.lower().replace(".tex", ".png").replace(".dds", ".png")
-        return CDRAGON_GAME_BASE + p
-    # Fallback: construct from apiName
-    guessed = "assets/ux/tft/championsplashes/{}_mobile.png".format(api_name.lower())
-    return CDRAGON_GAME_BASE + guessed
-
-
-def build_trait_lookup(set_data: dict) -> dict:
-    lookup = {}
-    for trait in set_data.get("traits", []):
-        api = trait.get("apiName", "")
-        name = trait.get("name", "")
-        if api and name:
-            lookup[api] = name
-    return lookup
-
-
-def parse_set_champions(set_key: str, set_data: dict, trait_lookup: dict) -> list:
-    set_num = int(set_key)
-    champions = []
-
-    for champ in set_data.get("champions", []):
-        api = champ.get("apiName", "")
-        if not api:
-            continue
-
-        name = (champ.get("name") or "").strip()
-        if not name:
-            name = api.split("_", 1)[-1] if "_" in api else api
-
-        cost = champ.get("cost", 0)
-        if cost < 1:
-            continue  # system unit (cost 0 or negative)
-
-        raw_traits = champ.get("traits", [])
-        if not raw_traits:
-            continue  # skip summons / PvE monsters with no traits
-
-        traits = [
-            trait_lookup.get(t, t.split("_", 1)[-1] if "_" in t else t)
-            for t in raw_traits
-        ]
-
-        stats = champ.get("stats") or {}
-        range_val = int(round(stats.get("range") or 1))
-
-        # Icon: squareIcon (tile portrait) preferred; fall back to icon, then guess
-        sq = champ.get("squareIcon", "") or ""
-        ico = champ.get("icon", "") or ""
-        if sq and not sq.startswith("{"):
-            image = normalize_icon(sq, api)
-        elif ico and not ico.startswith("{"):
-            image = normalize_icon(ico, api)
-        else:
-            image = normalize_icon("", api)
-
-        gender = get_champion_gender(name)
-
-        champions.append({
-            "id":     api,
-            "name":   name,
-            "set":    set_num,
-            "cost":   cost,
-            "range":  range_val,
-            "traits": traits,
-            "gender": gender,
-            "image":  image,
-        })
-
-    return champions
-
-
-def fetch_json(url: str) -> dict:
+def fetch_json(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "TFT-Quiz-App/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def main():
     print("=" * 55)
-    print("  TFTdle Data Scraper")
+    print("  TFTdle Data Scraper (Riot Data Dragon)")
     print("=" * 55)
 
-    print("\n[1/3] Fetching CommunityDragon data ...")
-    try:
-        data = fetch_json(CDRAGON_URL)
-    except Exception as exc:
-        print(f"  FAILED: {exc}")
-        sys.exit(1)
+    ver = fetch_json(DDRAGON_VERSIONS_URL)[0]
+    url = f"https://ddragon.leagueoflegends.com/cdn/{ver}/data/en_US/tft-champion.json"
+    champs_raw = fetch_json(url).get("data", {})
 
-    sets = data.get("sets", {})
-    num_keys = sorted([k for k in sets.keys() if k.isdigit()], key=int)
-    print(f"  OK -- found sets: {num_keys}")
+    # Load traits from frontend/data.json if available
+    traits_by_id = {}
+    data_json_path = os.path.join("frontend", "data.json")
+    if os.path.exists(data_json_path):
+        with open(data_json_path, "r", encoding="utf-8") as f:
+            for c in json.load(f).get("champions", []):
+                cid = c.get("id") or c.get("apiName")
+                if cid and c.get("traits"):
+                    traits_by_id[cid] = c["traits"]
 
-    print("\n[2/3] Parsing champions from all sets ...")
-    all_champions = []
-    for set_key in num_keys:
-        set_data = sets[set_key]
-        trait_lookup = build_trait_lookup(set_data)
-        champs = parse_set_champions(set_key, set_data, trait_lookup)
-        all_champions.extend(champs)
-        print(f"  Set {set_key:>2}: {len(champs):>3} champions")
+    champions = []
+    for k, v in champs_raw.items():
+        champ_id = v.get("id", k)
+        raw_name = (v.get("name") or k).strip()
+        if champ_id == "DA_Akali_TrueDamage19":
+            name = "Akali (True Damage)"
+            gender_key = "Akali"
+        elif champ_id == "DA_AkaliKDA19":
+            name = "Akali (K/DA)"
+            gender_key = "Akali"
+        else:
+            name = raw_name
+            gender_key = raw_name
 
-    # De-duplicate by (id, set) in case a champion appears twice in the same set
-    seen = set()
-    deduped = []
-    for c in all_champions:
-        key = (c["id"], c["set"])
-        if key not in seen:
-            seen.add(key)
-            deduped.append(c)
+        cost = v.get("cost") or v.get("tier") or 1
+        img = v.get("image") or {}
+        icon_file = img.get("icon") or img.get("full")
+        image_url = f"https://ddragon.leagueoflegends.com/cdn/{ver}/img/tft-champion/{icon_file}" if icon_file else ""
+        champions.append({
+            "id": champ_id,
+            "name": name,
+            "set": 19,
+            "cost": cost,
+            "range": 1,
+            "traits": traits_by_id.get(champ_id) or traits_by_id.get(k) or ["Set 19"],
+            "gender": get_champion_gender(gender_key),
+            "image": image_url,
+        })
 
-    print(f"\n  Total (deduplicated): {len(deduped)} champion entries")
-
-    print("\n[3/3] Writing output ...")
     os.makedirs("frontend", exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(deduped, f, indent=2, ensure_ascii=False)
-    print(f"  OK -- wrote {OUTPUT_FILE}")
+        json.dump(champions, f, indent=2, ensure_ascii=False)
 
-    print("\n" + "=" * 55)
-    print("  DONE")
-    print("=" * 55)
-
-    if deduped:
-        c = deduped[0]
-        print(f"\n  Sample: {c['name']} (Set {c['set']}, Cost {c['cost']}, "
-              f"Range {c['range']}, {c['gender']})")
-        print(f"    Traits: {c['traits']}")
-        print(f"    Image:  {c['image'][:80]}")
+    print(f"  OK -- wrote {len(champions)} Set 19 champions to {OUTPUT_FILE} (DDragon {ver})")
 
 
 if __name__ == "__main__":

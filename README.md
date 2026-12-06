@@ -11,11 +11,15 @@ A web-based interactive quiz application with a sleek Gold & Black aesthetic des
 
 ## Game Modes
 
-1. **Spot the Error [Popular / Start Here]**: Inspect a champion ability text containing a fabricated mechanic, swapped keyword, or altered effect. Click directly on the incorrect sentence in the text to spot it!
-2. **Champion Flashcard**: View a champion portrait and recall their gold cost, traits, and ability name across 3 progressive sub-steps.
-3. **Reverse Recall**: Read ability descriptions with redacted champion names and guess which champion possesses that ability.
-4. **Augment Identifier**: Read an augment name and identify its exact mechanical description.
-5. **Reverse Augment**: Read an augment effect description and identify its name.
+1. **Spot the Error [Popular / Start Here]**: Inspect a Set 19 augment description containing a fabricated mechanic, swapped keyword, or altered effect. Click directly on the incorrect sentence in the text to spot it!
+2. **Unlock Challenge**: Test your Set 19 knowledge of unlockable champion quests vs. standard shop units.
+3. **TFTdle**: Guess the mystery Set 19 champion with infinite replayable rounds.
+4. **Champion Flashcard**: View a champion portrait and recall their name, Set 19 traits, and gold cost across 3 progressive sub-steps.
+5. **Reverse Recall**: Read augment or unlock descriptions with redacted names and guess which augment or champion it belongs to.
+6. **Augment Identifier**: Read an augment name and identify its exact mechanical description.
+7. **Reverse Augment**: Read an augment effect description and identify its name.
+
+> **Note:** Set 19 champion spell names and spell descriptions will be added later once Riot Data Dragon exports them.
 
 ---
 
