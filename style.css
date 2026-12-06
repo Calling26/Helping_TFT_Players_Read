@@ -641,6 +641,51 @@ body::before {
   line-height: 1.4;
 }
 
+/* Cost badge & 5-option layout for Unlock Challenge */
+.cost-badge {
+  display: inline-block;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: var(--accent-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+.options-list--five {
+  gap: 8px;
+}
+.options-list--five .option-btn {
+  padding: 11px 16px;
+  font-size: 0.92rem;
+}
+.unlock-shop-divider {
+  border-top: 1px solid var(--border-glass);
+  margin: 4px 0 2px;
+}
+.option-btn--shop-pinned {
+  color: var(--text-secondary);
+}
+
+/* Multi-select trait grid (Champion Flashcard Step 2) */
+.trait-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.trait-chip-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.trait-chip-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 /* ── Sub-question steps (Mode 1 flashcard) ──────────── */
 .sub-step-indicator {
   display: flex;

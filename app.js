@@ -83,23 +83,153 @@ const DataStore = {
   champions: [],
   traits: [],
   augments: [],
+  items: [],
+  unlockables: [],
 
   async load() {
-    const res = await fetch("data.json?v=3");
+    const res = await fetch("data.json?v=4");
     if (!res.ok) throw new Error("Failed to load data.json");
     const data = await res.json();
     this.champions = data.champions || [];
     this.traits = data.traits || [];
     this.augments = data.augments || [];
+    this.items = data.items || [];
+    this.unlockables = data.unlockables || [];
   },
 
-  /** Champions that have at least 1 spell variable (needed for mode 5). */
+  /** Champions that have at least 1 spell variable. */
   championsWithVars() {
     return this.champions.filter(
-      (c) => Object.keys(c.spell.variables).length >= 2
+      (c) => c.spell && c.spell.variables && Object.keys(c.spell.variables).length >= 2
     );
   },
 };
+
+/**
+ * Generate up to `count` distinct, TFT-safe number-mutated variants of an unlock condition.
+ */
+function mutateUnlockNumbers(text, count) {
+  if (!text || count <= 0) return [];
+
+  const fixGrammar = (str, startIdx, oldEndIdx, newNum) => {
+    const prefix = str.slice(0, startIdx) + String(newNum);
+    let suffix = str.slice(oldEndIdx);
+    suffix = suffix.replace(
+      /^(\s+)(item|champion|time|combat|member|second|level|kill)s?\b/i,
+      (_, sp, noun) => `${sp}${noun}${newNum === 1 ? "" : "s"}`
+    );
+    return prefix + suffix;
+  };
+
+  // Special handling for item-count quests: strictly clamp item counts to [1, 2, 3]
+  const itemMatch = /\b(\d+)\s+items?\b/i.exec(text);
+  if (itemMatch) {
+    const itemNum = parseInt(itemMatch[1], 10);
+    const itemStart = itemMatch.index;
+    const itemEnd = itemStart + itemMatch[1].length;
+    const starMatch = /\b(\d+)-star\b/i.exec(text);
+
+    const poolVariants = [];
+    for (const ic of shuffle([1, 2, 3])) {
+      if (ic !== itemNum) {
+        poolVariants.push(fixGrammar(text, itemStart, itemEnd, ic));
+      }
+    }
+
+    // If star + item (e.g. "2-star Annie holding 1 item."), also allow star level in [1, 2, 3]
+    if (starMatch) {
+      const starNum = parseInt(starMatch[1], 10);
+      const starStart = starMatch.index;
+      const starEnd = starStart + starMatch[1].length;
+      for (const sc of shuffle([1, 2, 3])) {
+        if (sc !== starNum) {
+          const starMut = text.slice(0, starStart) + String(sc) + text.slice(starEnd);
+          poolVariants.push(starMut);
+        }
+      }
+    }
+
+    const results = [];
+    const seen = new Set([text]);
+    for (const v of poolVariants) {
+      if (!seen.has(v)) {
+        seen.add(v);
+        results.push(v);
+        if (results.length >= count) break;
+      }
+    }
+    return results;
+  }
+
+  const matches = [];
+  const regex = /\d+/g;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    matches.push({ index: m.index, raw: m[0], num: parseInt(m[0], 10) });
+  }
+  if (matches.length === 0) return [];
+
+  const isProtected = (entry) => {
+    const before = text.slice(Math.max(0, entry.index - 12), entry.index);
+    const after = text.slice(entry.index + entry.raw.length, entry.index + entry.raw.length + 18);
+    if (/stage\s*$/i.test(before)) return true;
+    if (/^\s+front\s+rows?/i.test(after)) return true;
+    return false;
+  };
+
+  const isStarNumber = (entry) => {
+    const after = text.slice(entry.index + entry.raw.length, entry.index + entry.raw.length + 6);
+    return /^-star\b/i.test(after);
+  };
+
+  let candidates = matches.filter((e) => !isProtected(e));
+  const nonStarCandidates = candidates.filter((e) => !isStarNumber(e));
+  if (nonStarCandidates.length > 0) {
+    candidates = nonStarCandidates;
+  }
+  if (candidates.length === 0) return [];
+
+  // Prefer largest numeric value if multiple candidates exist
+  const target = candidates.reduce((best, cur) => (cur.num > best.num ? cur : best), candidates[0]);
+
+  const starOnly = isStarNumber(target);
+  let candidateNums = [];
+  const n = target.num;
+
+  if (starOnly) {
+    candidateNums = [1, 2, 3].filter((v) => v !== n);
+  } else if (n >= 10000) {
+    candidateNums = shuffle([-10000, -5000, 5000, 10000])
+      .map((d) => n + d)
+      .filter((v) => v >= 5000 && v !== n);
+  } else if (n >= 100) {
+    candidateNums = shuffle([-100, -50, -25, 25, 50, 100])
+      .map((d) => n + d)
+      .filter((v) => v >= 25 && v !== n);
+  } else if (n >= 15) {
+    candidateNums = shuffle([-15, -10, -5, 5, 10, 15])
+      .map((d) => n + d)
+      .filter((v) => v >= 5 && v !== n);
+  } else {
+    candidateNums = shuffle([-3, -2, -1, 1, 2, 3])
+      .map((d) => n + d)
+      .filter((v) => v >= 1 && v !== n);
+  }
+
+  const results = [];
+  const seen = new Set([text]);
+  const oldEnd = target.index + target.raw.length;
+
+  for (const newVal of candidateNums) {
+    const mutated = fixGrammar(text, target.index, oldEnd, newVal);
+    if (!seen.has(mutated)) {
+      seen.add(mutated);
+      results.push(mutated);
+      if (results.length >= count) break;
+    }
+  }
+  return results;
+}
 
 // ──────────────────────────────────────────────
 // QuizEngine — manages quiz state
@@ -143,6 +273,7 @@ const QuizEngine = {
       case 3: this._genAugmentIdentifier(); break;
       case 4: this._genReverseAugment(); break;
       case 5: this._genSpotTheError(); break;
+      case 6: this._genUnlockChallenge(); break;
     }
     // Cap at totalQuestions
     this.questions = this.questions.slice(0, this.totalQuestions);
@@ -151,30 +282,27 @@ const QuizEngine = {
   // ── Mode 1: Champion Flashcard ─────────────
   _genChampionFlashcard() {
     const pool = shuffle(DataStore.champions);
+    const allCosts = [...new Set(DataStore.champions.map((c) => c.cost))].sort((a, b) => a - b);
+    const allTraitNames = [
+      ...new Set(DataStore.champions.flatMap((c) => c.traits || []).filter(Boolean)),
+    ];
+
     for (const champ of pool) {
-      // Build three sub-questions per champion
-      const allCosts = [1, 2, 3, 4, 5];
+      const otherNames = DataStore.champions
+        .filter((c) => c.name !== champ.name)
+        .map((c) => c.name);
+      const nameOptions = this._buildOptions(champ.name, [...new Set(otherNames)], 3);
+
+      const champTraits = Array.isArray(champ.traits) ? champ.traits : [];
+      const distractorTraits = pick(
+        allTraitNames.filter((t) => !champTraits.includes(t)),
+        Math.max(0, 6 - champTraits.length)
+      );
+      const traitChipOptions = shuffle([...champTraits, ...distractorTraits]).slice(0, 6);
+
       const costOptions = this._buildOptions(
         String(champ.cost),
         allCosts.filter((c) => c !== champ.cost).map(String),
-        3
-      );
-
-      const otherTraitSets = DataStore.champions
-        .filter((c) => c.name !== champ.name)
-        .map((c) => c.traits.join(", "));
-      const traitOptions = this._buildOptions(
-        champ.traits.join(", "),
-        [...new Set(otherTraitSets)],
-        3
-      );
-
-      const otherSpells = DataStore.champions
-        .filter((c) => c.name !== champ.name)
-        .map((c) => c.spell.name);
-      const spellOptions = this._buildOptions(
-        champ.spell.name,
-        [...new Set(otherSpells)],
         3
       );
 
@@ -182,9 +310,14 @@ const QuizEngine = {
         type: "flashcard",
         champion: champ,
         subs: [
+          { prompt: "Which champion is this?", answer: champ.name, options: nameOptions },
+          {
+            type: "multi-trait",
+            prompt: "Which traits does this champion have? (Select all that apply)",
+            answer: champTraits,
+            options: traitChipOptions,
+          },
           { prompt: "What is this champion's gold cost?", answer: String(champ.cost), options: costOptions },
-          { prompt: "Which traits does this champion have?", answer: champ.traits.join(", "), options: traitOptions },
-          { prompt: "What is this champion's spell name?", answer: champ.spell.name, options: spellOptions },
         ],
       });
 
@@ -194,23 +327,75 @@ const QuizEngine = {
 
   // ── Mode 2: Reverse Recall ─────────────────
   _genReverseRecall() {
-    const pool = shuffle(DataStore.champions).filter((c) => c.spell.desc);
-    for (const champ of pool) {
-      let displayText = resolveSpellText(champ.spell.desc, champ.spell.variables, 1);
-      if (displayText.length < 15) continue; // skip trivial spells
-      const escaped = champ.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const nameRegex = new RegExp(`\\b(?:Mega\\s+)?${escaped}\\w*\\b`, "gi");
-      displayText = displayText.replace(nameRegex, "......");
+    const champPool = shuffle(DataStore.champions).filter((c) => c.spell && c.spell.desc);
+    if (champPool.length > 0) {
+      for (const champ of champPool) {
+        let displayText = resolveSpellText(champ.spell.desc, champ.spell.variables, 1);
+        if (displayText.length < 15) continue;
+        const escaped = champ.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const nameRegex = new RegExp(`\\b(?:Mega\\s+)?${escaped}\\w*\\b`, "gi");
+        displayText = displayText.replace(nameRegex, "......");
 
-      const otherNames = DataStore.champions
-        .filter((c) => c.name !== champ.name)
-        .map((c) => c.name);
+        const otherNames = DataStore.champions
+          .filter((c) => c.name !== champ.name)
+          .map((c) => c.name);
+        this.questions.push({
+          type: "reverse-recall",
+          promptQuestion: "Which champion has this ability?",
+          spellText: displayText,
+          spellName: champ.spell.name,
+          answer: champ.name,
+          options: this._buildOptions(champ.name, [...new Set(otherNames)], 3),
+        });
+        if (this.questions.length >= this.totalQuestions) break;
+      }
+      return;
+    }
+
+    // Official DDragon Set 19 fallback: Augments & Unlockables with non-empty descriptions
+    const clueEntries = [
+      ...DataStore.augments
+        .filter((a) => (a.description || a.desc || "").length > 20)
+        .map((a) => ({
+          kind: "augment",
+          name: a.name,
+          icon: a.icon || "",
+          text: a.description || a.desc,
+        })),
+      ...DataStore.unlockables
+        .filter((u) => (u.description || "").length > 15)
+        .map((u) => ({
+          kind: "unlockable",
+          name: u.name,
+          icon: u.icon || "",
+          text: u.description,
+        })),
+    ];
+
+    for (const entry of shuffle(clueEntries)) {
+      const escaped = entry.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const nameRegex = new RegExp(`\\b${escaped}\\w*\\b`, "gi");
+      const displayText = entry.text.replace(nameRegex, "......");
+
+      const sameKind = clueEntries.filter((e) => e.kind === entry.kind && e.name !== entry.name);
+      const otherNames = [...new Set(sameKind.map((e) => e.name))];
+      const options = this._buildOptions(entry.name, otherNames, 3);
+      const optionIcons = {};
+      for (const opt of options) {
+        const match = clueEntries.find((e) => e.kind === entry.kind && e.name === opt);
+        if (match && match.icon) optionIcons[opt] = match.icon;
+      }
+
       this.questions.push({
         type: "reverse-recall",
+        promptQuestion:
+          entry.kind === "unlockable"
+            ? "Which unlockable champion has this unlock condition?"
+            : "Which Set 19 augment has this description?",
         spellText: displayText,
-        spellName: champ.spell.name,
-        answer: champ.name,
-        options: this._buildOptions(champ.name, [...new Set(otherNames)], 3),
+        answer: entry.name,
+        options,
+        optionIcons,
       });
       if (this.questions.length >= this.totalQuestions) break;
     }
@@ -250,11 +435,15 @@ const QuizEngine = {
     }
   },
 
-  // ── Mode 5: Spot the Error ─────────────────
+  // ── Mode 5: Spot the Error (Set 19 Augments Only) ──
   _genSpotTheError() {
-    const pool = shuffle(DataStore.champions).filter(
-      (c) => c.spell && c.spell.desc && c.spell.desc.length > 20
-    );
+    const pool = shuffle(DataStore.augments)
+      .filter((a) => (a.description || a.desc || "").length > 20 && /\d/.test(a.description || a.desc))
+      .map((a) => ({
+        name: a.name,
+        icon: a.icon || "",
+        spell: { name: "Set 19 Augment", desc: a.description || a.desc, variables: {} },
+      }));
 
     // ── Keyword swap rules ──
     const swapRules = [
@@ -399,8 +588,8 @@ const QuizEngine = {
         .map((s) => s.replace(/\s+/g, " ").replace(/\.+$/, "").trim())
         .filter((s) => s.length > 3 && !/^[:\-–—\s]+$/.test(s));
 
-      // Need at least 2 real sentences
-      if (sentences.length < 2) continue;
+      // Need at least 1 real sentence (if 1 sentence, we will inject a 2nd fake sentence)
+      if (sentences.length < 1) continue;
 
       // ── 2. The Corruption Logic ──
       // Check which sentences contain swappable keywords
@@ -415,19 +604,19 @@ const QuizEngine = {
       }
 
       // Randomly choose to either Inject a Fake Clause OR Mutate an Existing Sentence
-      const canMutate = swappableSentences.length > 0;
+      const canMutate = swappableSentences.length > 0 && sentences.length >= 2;
       const doInject = !canMutate || Math.random() < 0.5;
 
       let corruptedIndex = -1;
       let explanation = "";
 
       if (doInject) {
-        // If Injecting: Pick a random authentic sentence from a different champion in DataStore.champions
+        // Pick a random authentic sentence from a different entry in pool
         let pickedSentence = "";
         let fakeOriginChamp = "";
 
         const otherPool = shuffle(
-          DataStore.champions.filter(
+          pool.filter(
             (c) => c.name !== champ.name && c.spell && c.spell.desc && c.spell.desc.length > 20
           )
         );
@@ -494,6 +683,115 @@ const QuizEngine = {
       });
 
       if (this.questions.length >= this.totalQuestions) break;
+    }
+  },
+
+  // ── Mode 6: Unlock Challenge (4 unlock options + pinned 5th Shop option) ──
+  _genUnlockChallenge() {
+    const STANDARD_LABEL = "Available in standard Shop";
+    const unlockableChamps = shuffle(
+      DataStore.champions.filter(
+        (c) => c.unlockable && Array.isArray(c.unlockable.conditions) && c.unlockable.conditions.length > 0
+      )
+    );
+    const standardChamps = shuffle(
+      DataStore.champions.filter(
+        (c) => !c.unlockable || !Array.isArray(c.unlockable.conditions) || c.unlockable.conditions.length === 0
+      )
+    );
+
+    const allUnlockTexts = [
+      ...new Set(
+        unlockableChamps.map((c) => c.unlockable.conditions.join(" + ")).filter(Boolean)
+      ),
+    ];
+    const numeric3Texts = allUnlockTexts.filter((t) => mutateUnlockNumbers(t, 3).length >= 3);
+    const numeric1Texts = allUnlockTexts.filter((t) => mutateUnlockNumbers(t, 1).length >= 1);
+
+    // Weight ~75% unlockable (7-8) and ~25% standard-shop (2-3) for a 10-question round
+    const targetUnlockCount = Math.min(unlockableChamps.length, Math.round(this.totalQuestions * 0.75));
+    const targetStandardCount = Math.min(standardChamps.length, this.totalQuestions - targetUnlockCount);
+    const selected = shuffle([
+      ...unlockableChamps.slice(0, targetUnlockCount),
+      ...standardChamps.slice(0, targetStandardCount),
+    ]);
+
+    for (const champ of selected) {
+      const isUnlockable =
+        champ.unlockable && Array.isArray(champ.unlockable.conditions) && champ.unlockable.conditions.length > 0;
+
+      let answer;
+      let unlockSlots = [];
+
+      if (isUnlockable) {
+        answer = champ.unlockable.conditions.join(" + ");
+        const variants = mutateUnlockNumbers(answer, 3);
+        const useLayoutA = variants.length >= 3 && Math.random() < 0.5;
+
+        if (useLayoutA) {
+          // Layout A (~50%): [realCondition, v1, v2, v3]
+          unlockSlots = [answer, variants[0], variants[1], variants[2]];
+        } else if (variants.length >= 1) {
+          // Layout B (~50%): Two paired number traps [realCondition, v1(real), v1(other), v2(other)]
+          const otherPool = numeric1Texts.filter((t) => t !== answer && t !== variants[0]);
+          const other = pick(otherPool, 1)[0];
+          const otherVars = other ? mutateUnlockNumbers(other, 2) : [];
+          if (otherVars.length >= 2) {
+            unlockSlots = [answer, variants[0], otherVars[0], otherVars[1]];
+          } else if (other) {
+            unlockSlots = [answer, variants[0], other, ...(otherVars.slice(0, 1))];
+          } else {
+            unlockSlots = [answer, variants[0], ...variants.slice(1, 3)];
+          }
+        } else {
+          // Fallback for non-numeric unlockables (e.g., Alistar, Taliyah)
+          const donor = pick(numeric3Texts.filter((t) => t !== answer), 1)[0];
+          const donorVars = donor ? mutateUnlockNumbers(donor, 3) : [];
+          unlockSlots = [answer, ...donorVars.slice(0, 3)];
+        }
+      } else {
+        answer = STANDARD_LABEL;
+        const useLayoutA = numeric3Texts.length > 0 && Math.random() < 0.5;
+
+        if (useLayoutA) {
+          // Layout A (~50%): 4 variants (real + 3 mutated) of one random numeric unlockable
+          const donor = pick(numeric3Texts, 1)[0];
+          const donorVars = mutateUnlockNumbers(donor, 3);
+          unlockSlots = [donor, ...donorVars.slice(0, 3)];
+        } else {
+          // Layout B (~50%): Two paired number traps (2 + 2)
+          const donors = pick(numeric1Texts, 2);
+          if (donors.length === 2) {
+            const vA = mutateUnlockNumbers(donors[0], 2);
+            const vB = mutateUnlockNumbers(donors[1], 2);
+            const pairA = vA.length >= 2 ? [vA[0], vA[1]] : [donors[0], ...(vA.slice(0, 1))];
+            const pairB = vB.length >= 2 ? [vB[0], vB[1]] : [donors[1], ...(vB.slice(0, 1))];
+            unlockSlots = [...pairA, ...pairB];
+          } else {
+            unlockSlots = pick(allUnlockTexts, 4);
+          }
+        }
+      }
+
+      // Deduplicate the 4 unlock slots and top up if needed, never duplicating STANDARD_LABEL
+      const unique4 = [...new Set(unlockSlots.filter((o) => o && o !== STANDARD_LABEL))];
+      if (unique4.length < 4) {
+        for (const extra of shuffle(allUnlockTexts)) {
+          if (!unique4.includes(extra) && extra !== STANDARD_LABEL) unique4.push(extra);
+          if (unique4.length === 4) break;
+        }
+      }
+
+      // Shuffle ONLY slots 1-4, then pin "Available in standard Shop" as slot 5
+      const finalOptions = [...shuffle(unique4.slice(0, 4)), STANDARD_LABEL];
+
+      this.questions.push({
+        type: "unlock-challenge",
+        champion: champ,
+        answer,
+        options: finalOptions,
+        requiredPlayerLevel: isUnlockable ? (champ.unlockable.requiredPlayerLevel || 0) : 0,
+      });
     }
   },
 
@@ -643,11 +941,12 @@ const UI = {
 
     // Render by type
     switch (q.type) {
-      case "flashcard":     this._renderFlashcard(q); break;
-      case "reverse-recall":this._renderReverseRecall(q); break;
-      case "augment-id":    this._renderAugmentId(q); break;
-      case "reverse-augment":this._renderReverseAugment(q); break;
-      case "spot-error":    this._renderSpotError(q); break;
+      case "flashcard":        this._renderFlashcard(q); break;
+      case "reverse-recall":   this._renderReverseRecall(q); break;
+      case "augment-id":       this._renderAugmentId(q); break;
+      case "reverse-augment":  this._renderReverseAugment(q); break;
+      case "spot-error":       this._renderSpotError(q); break;
+      case "unlock-challenge": this._renderUnlockChallenge(q); break;
     }
   },
 
@@ -670,6 +969,14 @@ const UI = {
     this.el.btnSubmit.classList.remove("hidden");
     this.el.btnNext.classList.add("hidden");
 
+    const isMultiTrait = sub.type === "multi-trait";
+    const traitIconMap = {};
+    if (isMultiTrait) {
+      for (const t of DataStore.traits) {
+        if (t.name && t.icon) traitIconMap[t.name.toLowerCase()] = t.icon;
+      }
+    }
+
     card.innerHTML = `
       <div class="sub-step-indicator">
         ${q.subs.map((_, i) => `<div class="sub-dot ${i < QuizEngine.subStep ? "done" : ""} ${i === QuizEngine.subStep ? "active" : ""}"></div>`).join("")}
@@ -678,23 +985,46 @@ const UI = {
         <img src="${champ.icon}" alt="${this._escapeAttr(champ.name)}" onerror="this.style.display='none'; const fb = this.nextElementSibling; fb.style.display='flex'; fb.textContent = this.alt;">
         <div class="img-fallback" style="display:none; font-size:0.95rem; font-weight:700; text-align:center; padding:8px; line-height:1.2; word-break:break-word; color:var(--text-primary);">${this._escapeAttr(champ.name)}</div>
       </div>
-      <p class="question-label">Champion Flashcard — Step ${QuizEngine.subStep + 1}/3</p>
+      <p class="question-label">Champion Flashcard — Step ${QuizEngine.subStep + 1}/${q.subs.length}</p>
       <p class="question-prompt">${sub.prompt}</p>
-      <div class="options-list">
-        ${sub.options.map((opt, i) => `<button class="option-btn" data-idx="${i}" data-value="${this._escapeAttr(opt)}">${opt}</button>`).join("")}
+      <div class="${isMultiTrait ? "trait-options-grid" : "options-list"}">
+        ${sub.options.map((opt, i) => {
+          const tIcon = isMultiTrait ? traitIconMap[opt.toLowerCase()] : null;
+          const iconHtml = tIcon ? `<img src="${tIcon}" alt="" class="trait-chip-icon" onerror="this.style.display='none'">` : "";
+          return `<button class="option-btn${isMultiTrait ? " trait-chip-btn" : ""}" data-idx="${i}" data-value="${this._escapeAttr(opt)}">${iconHtml}<span>${escapeHtml(opt)}</span></button>`;
+        }).join("")}
       </div>
     `;
-    this._attachOptionListeners();
+    if (isMultiTrait) {
+      QuizEngine.selectedAnswer = [];
+      card.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (QuizEngine.submitted) return;
+          btn.classList.toggle("selected");
+          const selected = [...card.querySelectorAll(".option-btn.selected")].map((b) => b.dataset.value);
+          QuizEngine.selectedAnswer = selected;
+          this.el.btnSubmit.disabled = selected.length === 0;
+        });
+      });
+    } else {
+      this._attachOptionListeners();
+    }
   },
 
   _renderReverseRecall(q) {
     const card = this.el.quizCard;
+    const icons = q.optionIcons || {};
     card.innerHTML = `
       <p class="question-label">Reverse Recall</p>
       <div class="spell-text-box">${q.spellText}</div>
-      <p class="question-prompt">Which champion has this ability?</p>
+      <p class="question-prompt">${q.promptQuestion || "Which champion has this ability?"}</p>
       <div class="options-list">
-        ${q.options.map((opt, i) => `<button class="option-btn" data-idx="${i}" data-value="${this._escapeAttr(opt)}">${opt}</button>`).join("")}
+        ${q.options.map((opt, i) => {
+          const ico = icons[opt]
+            ? `<img src="${icons[opt]}" alt="" style="width:28px;height:28px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:10px;" onerror="this.style.display='none'">`
+            : "";
+          return `<button class="option-btn" data-idx="${i}" data-value="${this._escapeAttr(opt)}" style="display:flex;align-items:center;">${ico}<span>${opt}</span></button>`;
+        }).join("")}
       </div>
     `;
     this._attachOptionListeners();
@@ -757,6 +1087,33 @@ const UI = {
     });
   },
 
+  _renderUnlockChallenge(q) {
+    const champ = q.champion;
+    const card = this.el.quizCard;
+    card.innerHTML = `
+      <p class="question-label">Unlock Challenge</p>
+      <div class="champion-header" style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+        <div class="champion-img-wrap" style="width:84px; height:84px; margin:0; flex-shrink:0;">
+          <img src="${champ.icon || ""}" alt="${this._escapeAttr(champ.name)}" onerror="this.style.display='none'; const fb = this.nextElementSibling; fb.style.display='flex'; fb.textContent = this.alt;">
+          <div class="img-fallback" style="display:none; font-size:0.85rem; font-weight:700; text-align:center; padding:6px; line-height:1.15; word-break:break-word; color:var(--text-primary);">${this._escapeAttr(champ.name)}</div>
+        </div>
+        <div>
+          <h3 style="font-size:1.35rem; font-weight:800; color:var(--text-primary); margin-bottom:6px;">${escapeHtml(champ.name)}</h3>
+          <span class="cost-badge">${champ.cost}g</span>
+        </div>
+      </div>
+      <p class="question-prompt">How do you obtain this champion?</p>
+      <div class="options-list options-list--five">
+        ${q.options.map((opt, i) => {
+          const divider = i === 4 ? '<div class="unlock-shop-divider"></div>' : "";
+          const pinnedCls = i === 4 ? " option-btn--shop-pinned" : "";
+          return `${divider}<button class="option-btn${pinnedCls}" data-idx="${i}" data-value="${this._escapeAttr(opt)}">${escapeHtml(opt)}</button>`;
+        }).join("")}
+      </div>
+    `;
+    this._attachOptionListeners();
+  },
+
   // ── Submit / Next handlers ───────────────────
   handleSubmit() {
     if (QuizEngine.submitted || QuizEngine.selectedAnswer === null) return;
@@ -794,37 +1151,62 @@ const UI = {
       }
     });
 
-    this._showFeedback(isCorrect, isCorrect ? null : `Correct answer: ${this._truncate(correct, 100)}`);
+    let feedbackNote = isCorrect ? null : `Correct answer: ${this._truncate(correct, 100)}`;
+    if (q.type === "unlock-challenge" && q.requiredPlayerLevel > 0) {
+      const levelNote = `Unlock Requirement: Level ${q.requiredPlayerLevel}+`;
+      feedbackNote = feedbackNote ? `${feedbackNote} · ${levelNote}` : levelNote;
+    }
+    this._showFeedback(isCorrect, feedbackNote);
     this.el.btnSubmit.classList.add("hidden");
     this.el.btnNext.classList.remove("hidden");
   },
 
   _submitFlashcardSub(q) {
     const sub = q.subs[QuizEngine.subStep];
-    const correct = sub.answer;
-    const userPick = QuizEngine.selectedAnswer;
-    const isCorrect = userPick === correct;
+    let isCorrect = false;
+    let feedbackAnswer = "";
+
+    if (sub.type === "multi-trait") {
+      const answerSet = new Set(sub.answer);
+      const pickedArr = Array.isArray(QuizEngine.selectedAnswer) ? QuizEngine.selectedAnswer : [];
+      const pickedSet = new Set(pickedArr);
+      isCorrect =
+        pickedSet.size === answerSet.size && [...answerSet].every((t) => pickedSet.has(t));
+      feedbackAnswer = sub.answer.join(", ");
+
+      this.el.quizCard.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.classList.add("locked");
+        const val = btn.dataset.value;
+        if (answerSet.has(val)) btn.classList.add("correct");
+        else if (pickedSet.has(val)) btn.classList.add("incorrect");
+        else btn.classList.add("dimmed");
+      });
+    } else {
+      const correct = sub.answer;
+      const userPick = QuizEngine.selectedAnswer;
+      isCorrect = userPick === correct;
+      feedbackAnswer = correct;
+
+      this.el.quizCard.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.classList.add("locked");
+        const val = btn.dataset.value;
+        if (val === correct) btn.classList.add("correct");
+        else if (val === userPick) btn.classList.add("incorrect");
+        else btn.classList.add("dimmed");
+      });
+    }
+
     if (isCorrect) QuizEngine.subScore++;
-
-    // Reveal
-    this.el.quizCard.querySelectorAll(".option-btn").forEach((btn) => {
-      btn.classList.add("locked");
-      const val = btn.dataset.value;
-      if (val === correct) btn.classList.add("correct");
-      else if (val === userPick) btn.classList.add("incorrect");
-      else btn.classList.add("dimmed");
-    });
-
-    this._showFeedback(isCorrect, isCorrect ? null : `Correct: ${correct}`);
+    this._showFeedback(isCorrect, isCorrect ? null : `Correct: ${feedbackAnswer}`);
 
     // After short delay, move to next sub or finish
     this.el.btnSubmit.classList.add("hidden");
 
-    if (QuizEngine.subStep < 2) {
+    if (QuizEngine.subStep < q.subs.length - 1) {
       // More sub-questions
       const nextBtn = document.createElement("button");
       nextBtn.className = "btn btn-next";
-      nextBtn.textContent = `Next (Step ${QuizEngine.subStep + 2}/3)`;
+      nextBtn.textContent = `Next (Step ${QuizEngine.subStep + 2}/${q.subs.length})`;
       nextBtn.addEventListener("click", () => {
         QuizEngine.subStep++;
         QuizEngine.submitted = false;
@@ -833,8 +1215,8 @@ const UI = {
       });
       this.el.quizCard.appendChild(nextBtn);
     } else {
-      // All subs done — award 1 point if all 3 correct
-      if (QuizEngine.subScore === 3) QuizEngine.score++;
+      // All subs done — award 1 point if all steps correct
+      if (QuizEngine.subScore === q.subs.length) QuizEngine.score++;
       this.el.scoreCurrent.textContent = QuizEngine.score;
       this.el.btnNext.classList.remove("hidden");
     }
