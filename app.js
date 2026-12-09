@@ -409,7 +409,7 @@ const QuizEngine = {
     }
   },
 
-  // ── Mode 5: Spot the Error (Weighted 70% Champion Spells / 30% Augments) ──
+  // ── Mode 5: Spot the Error (Exact 8 Champions / 2 Augments, Same-Category Pools) ──
   _genSpotTheError() {
     const augEntries = shuffle(
       DataStore.augments
@@ -444,21 +444,80 @@ const QuizEngine = {
       ...champEntries.filter((e) => recent.has(e.name)),
     ];
 
-    const pool = [];
-    let ci = 0;
-    let ai = 0;
-    let lastName = null;
-    while (ci < champEntries.length || ai < augEntries.length) {
-      const wantChamp = Math.random() < 0.7;
-      let next;
-      if ((wantChamp && ci < champEntries.length) || ai >= augEntries.length) {
-        next = champEntries[ci++];
-      } else {
-        next = augEntries[ai++];
+    const extractCleanSentences = (rawDesc, vars = null, minLen = 3) => {
+      let cleanDesc = (rawDesc || "")
+        .replace(/%i:[^%]+%/g, "")
+        .replace(/<br\s*\/?>/gi, ". ")
+        .replace(/\\n/g, ". ")
+        .replace(/[\r\n]+/g, ". ");
+
+      cleanDesc = cleanDesc.replace(/@([^@]+)@/g, (_, raw) => {
+        if (!vars) return "X";
+        if (raw.includes(".") && raw.includes("TFT")) return "";
+        const parts = raw.split("*");
+        const varName = parts[0].trim();
+        let multiplier = 1;
+        if (parts.length > 1) {
+          const m = parseFloat(parts[1]);
+          if (!isNaN(m)) multiplier = m;
+        }
+        const cleanVar = varName.replace(/[{}\s_]/g, "").toLowerCase();
+        const key = Object.keys(vars).find(
+          (k) =>
+            k.toLowerCase() === varName.toLowerCase() ||
+            k.replace(/[{}\s_]/g, "").toLowerCase() === cleanVar
+        );
+        if (!key || !vars[key]) return "X";
+        const vals = vars[key];
+        let val = Array.isArray(vals) ? (vals[1] ?? vals[0] ?? 0) : vals;
+        val *= multiplier;
+        if (Number.isFinite(val)) {
+          return val === Math.floor(val)
+            ? String(Math.floor(val))
+            : val.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+        }
+        return String(val);
+      });
+
+      cleanDesc = cleanDesc.replace(/<[^>]+>/g, " ");
+      return cleanDesc
+        .split(/\.\s+/)
+        .map((s) => s.replace(/\s+/g, " ").replace(/\.+$/, "").trim())
+        .filter((s) => s.length > minLen && !/^[:\-–—\s]+$/.test(s));
+    };
+
+    // Match proper champion names (including short forms in Set 19 spells) to avoid leaking rival names
+    const champNameTokens = [
+      ...new Set([
+        ...DataStore.champions.map((c) => (c.name || "").trim()).filter(Boolean),
+        "Renata",
+        "Mundo",
+        "Nunu",
+        "Willump",
+      ]),
+    ].sort((a, b) => b.length - a.length);
+    const allChampNameRegex = new RegExp(
+      `\\b(?:${champNameTokens.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`,
+      "i"
+    );
+
+    const champSentencePool = [];
+    for (const e of champEntries) {
+      for (const s of extractCleanSentences(e.spell.desc, null, 15)) {
+        if (!allChampNameRegex.test(s)) {
+          champSentencePool.push({ originName: e.name, text: s });
+        }
       }
-      if (next.name === lastName) continue;
-      pool.push(next);
-      lastName = next.name;
+    }
+
+    const augSentencePool = [];
+    for (const e of augEntries) {
+      const originLow = e.name.toLowerCase();
+      for (const s of extractCleanSentences(e.spell.desc, null, 15)) {
+        if (!s.toLowerCase().includes(originLow)) {
+          augSentencePool.push({ originName: e.name, text: s });
+        }
+      }
     }
 
     const addedSpotChamps = [];
@@ -557,60 +616,14 @@ const QuizEngine = {
       },
     ];
 
-    for (const champ of pool) {
-      if (!champ.spell || !champ.spell.desc) continue;
+    const buildQuestion = (champ) => {
+      if (!champ.spell || !champ.spell.desc) return null;
 
       // ── 1. Sentence-Level Splitting ──
-      // Clean the champ.spell.desc (remove %i:...% and HTML tags)
-      let cleanDesc = (champ.spell.desc || "")
-        .replace(/%i:[^%]+%/g, "")
-        .replace(/<br\s*\/?>/gi, ". ")
-        .replace(/\\n/g, ". ")
-        .replace(/[\r\n]+/g, ". ");
-
-      // Resolve @Var@ placeholders into readable values
-      cleanDesc = cleanDesc.replace(/@([^@]+)@/g, (_, raw) => {
-        if (raw.includes(".") && raw.includes("TFT")) return "";
-        const parts = raw.split("*");
-        const varName = parts[0].trim();
-        let multiplier = 1;
-        if (parts.length > 1) {
-          const m = parseFloat(parts[1]);
-          if (!isNaN(m)) multiplier = m;
-        }
-        const cleanVar = varName.replace(/[{}\s_]/g, "").toLowerCase();
-        const vars = champ.spell.variables || {};
-        const key = Object.keys(vars).find(
-          (k) =>
-            k.toLowerCase() === varName.toLowerCase() ||
-            k.replace(/[{}\s_]/g, "").toLowerCase() === cleanVar
-        );
-        if (!key || !vars[key]) return "X";
-        const vals = vars[key];
-        let val = Array.isArray(vals) ? (vals[1] ?? vals[0] ?? 0) : vals;
-        val *= multiplier;
-        if (Number.isFinite(val)) {
-          return val === Math.floor(val)
-            ? String(Math.floor(val))
-            : val.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-        }
-        return String(val);
-      });
-
-      // Strip remaining HTML tags
-      cleanDesc = cleanDesc.replace(/<[^>]+>/g, " ");
-
-      // Split the entire description by periods
-      let sentences = cleanDesc
-        .split(/\.\s+/)
-        .map((s) => s.replace(/\s+/g, " ").replace(/\.+$/, "").trim())
-        .filter((s) => s.length > 3 && !/^[:\-–—\s]+$/.test(s));
-
-      // Need at least 1 real sentence (if 1 sentence, we will inject a 2nd fake sentence)
-      if (sentences.length < 1) continue;
+      const sentences = extractCleanSentences(champ.spell.desc, champ.spell.variables || {}, 3);
+      if (sentences.length < 1) return null;
 
       // ── 2. The Corruption Logic ──
-      // Check which sentences contain swappable keywords
       const swappableSentences = [];
       for (let si = 0; si < sentences.length; si++) {
         for (const rule of swapRules) {
@@ -621,7 +634,6 @@ const QuizEngine = {
         }
       }
 
-      // Randomly choose to either Inject a Fake Clause OR Mutate an Existing Sentence
       const canMutate = swappableSentences.length > 0 && sentences.length >= 2;
       const doInject = !canMutate || Math.random() < 0.5;
 
@@ -629,50 +641,34 @@ const QuizEngine = {
       let explanation = "";
 
       if (doInject) {
-        // Pick a random authentic sentence from a different entry in pool
         let pickedSentence = "";
-        let fakeOriginChamp = "";
+        let fakeOriginName = "";
 
-        const otherPool = shuffle(
-          pool.filter(
-            (c) => c.name !== champ.name && c.spell && c.spell.desc && c.spell.desc.length > 20
-          )
-        );
+        const sourcePool = champ.kind === "champion"
+          ? champSentencePool.filter((s) => s.originName !== champ.name)
+          : augSentencePool.filter((s) => s.originName !== champ.name);
 
-        for (const other of otherPool) {
-          let oClean = (other.spell.desc || "")
-            .replace(/%i:[^%]+%/g, "")
-            .replace(/<br\s*\/?>/gi, ". ")
-            .replace(/\\n/g, ". ")
-            .replace(/[\r\n]+/g, ". ")
-            .replace(/<[^>]+>/g, " ")
-            .replace(/@([^@]+)@/g, "X");
-
-          const otherSentences = oClean
-            .split(/\.\s+/)
-            .map((s) => s.replace(/\s+/g, " ").replace(/\.+$/, "").trim())
-            .filter((s) => s.length > 15 && !s.toLowerCase().includes(other.name.toLowerCase()));
-
-          if (otherSentences.length > 0) {
-            pickedSentence = otherSentences[Math.floor(Math.random() * otherSentences.length)];
-            fakeOriginChamp = other.name;
-            break;
-          }
-        }
-
-        if (!pickedSentence) {
-          pickedSentence = "Also Stuns all enemies hit for 1.5 seconds";
+        if (sourcePool.length > 0) {
+          const chosen = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+          pickedSentence = chosen.text;
+          fakeOriginName = chosen.originName;
+        } else {
+          pickedSentence = champ.kind === "champion"
+            ? "Also Stuns all enemies hit for 1.5 seconds"
+            : "Also grants 10% Attack Speed to your team";
         }
 
         const insertIdx = Math.floor(Math.random() * (sentences.length + 1));
         sentences.splice(insertIdx, 0, pickedSentence);
         corruptedIndex = insertIdx;
-        explanation = fakeOriginChamp
-          ? `This sentence belongs to ${fakeOriginChamp} — ${champ.name}'s ability does not contain this effect.`
-          : `This sentence was fabricated — ${champ.name}'s ability does not contain this effect.`;
-
+        if (fakeOriginName) {
+          explanation = champ.kind === "champion"
+            ? `This sentence belongs to ${fakeOriginName} — ${champ.name}'s ability does not contain this effect.`
+            : `This sentence belongs to the augment '${fakeOriginName}' — ${champ.name} does not grant this effect.`;
+        } else {
+          explanation = `This sentence was fabricated — ${champ.name} does not contain this effect.`;
+        }
       } else {
-        // If Mutating: Pick a random sentence already in the array and swap a keyword inside it
         const pick = swappableSentences[Math.floor(Math.random() * swappableSentences.length)];
         const rule = pick.rule;
         const fake = rule.replacements[Math.floor(Math.random() * rule.replacements.length)];
@@ -683,26 +679,58 @@ const QuizEngine = {
         explanation = rule.makeExplanation(fake);
       }
 
-      // Safety check
-      if (corruptedIndex < 0 || corruptedIndex >= sentences.length) continue;
+      if (corruptedIndex < 0 || corruptedIndex >= sentences.length) return null;
 
       // ── 3. Wrap Full Sentences ONLY ──
-      let htmlDesc = sentences.map((s, i) => {
-        let isError = (i === corruptedIndex);
-        let cleanS = s.replace(/\.+$/, "");
+      const htmlDesc = sentences.map((s, i) => {
+        const isError = (i === corruptedIndex);
+        const cleanS = s.replace(/\.+$/, "");
         return `<span class="spot-phrase" data-id="${i}" data-is-error="${isError}">${escapeHtml(cleanS)}.</span>`;
       }).join(" ");
 
-      this.questions.push({
+      return {
         type: "spot-error",
         champion: champ,
         renderedHtml: htmlDesc,
-        explanation: explanation,
-      });
-      if (champ.kind === "champion") {
-        addedSpotChamps.push(champ.name);
-      }
+        explanation,
+      };
+    };
 
+    const champQuota = Math.min(8, champEntries.length, this.totalQuestions);
+    const augQuota = Math.min(this.totalQuestions - champQuota, augEntries.length);
+    const schedule = shuffle([
+      ...Array(champQuota).fill("champion"),
+      ...Array(augQuota).fill("augment"),
+    ]);
+
+    const usedChampNames = new Set();
+    const usedAugNames = new Set();
+    let ci = 0;
+    let ai = 0;
+
+    for (const slotKind of schedule) {
+      let q = null;
+      if (slotKind === "champion") {
+        while (ci < champEntries.length && !q) {
+          const cand = champEntries[ci++];
+          if (usedChampNames.has(cand.name)) continue;
+          q = buildQuestion(cand);
+          if (q) {
+            usedChampNames.add(cand.name);
+            addedSpotChamps.push(cand.name);
+          }
+        }
+      } else {
+        while (ai < augEntries.length && !q) {
+          const cand = augEntries[ai++];
+          if (usedAugNames.has(cand.name)) continue;
+          q = buildQuestion(cand);
+          if (q) {
+            usedAugNames.add(cand.name);
+          }
+        }
+      }
+      if (q) this.questions.push(q);
       if (this.questions.length >= this.totalQuestions) break;
     }
 
