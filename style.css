@@ -1025,6 +1025,113 @@ body::before {
 .legend-chip.close { background: rgba(251,191,36,.12); border-color: var(--accent-primary); color: var(--accent-primary); }
 .legend-chip.wrong { background: var(--incorrect-bg); border-color: var(--incorrect); color: var(--incorrect); }
 
+/* Bold direction arrow inside TFTdle cells */
+.tftdle-arrow {
+  font-weight: 900;
+  margin-left: 4px;
+  font-size: 1.05em;
+}
+
+/* Colorblind Mode toggle button */
+.tftdle-cb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  vertical-align: top;
+}
+.tftdle-cb-toggle:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.tftdle-cb-toggle.on {
+  background: rgba(0, 114, 178, 0.25);
+  border-color: #0072B2;
+  color: #cfe8ff;
+}
+
+/* Colorblind-safe high-contrast palette & non-color cues */
+#screen-tftdle.tftdle-cb .tftdle-cell.match,
+#screen-tftdle.tftdle-cb .tftdle-row--win .tftdle-cell {
+  background: rgba(0, 114, 178, 0.25) !important;
+  border: 2px solid #0072B2 !important;
+  color: #cfe8ff;
+}
+#screen-tftdle.tftdle-cb .tftdle-cell.close {
+  background: rgba(230, 159, 0, 0.22) !important;
+  border: 2px dashed #E69F00 !important;
+  color: #ffe2a8;
+}
+#screen-tftdle.tftdle-cb .tftdle-cell.wrong {
+  background: rgba(75, 85, 99, 0.45) !important;
+  border: 2px dotted #9CA3AF !important;
+  color: #e5e7eb;
+  opacity: 1;
+}
+#screen-tftdle.tftdle-cb .tftdle-cell[data-state] {
+  position: relative;
+  padding-right: 20px;
+}
+#screen-tftdle.tftdle-cb .tftdle-cell[data-state]::after {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.9;
+}
+#screen-tftdle.tftdle-cb .tftdle-cell[data-state="match"]::after { content: "\2713"; }
+#screen-tftdle.tftdle-cb .tftdle-cell[data-state="close"]::after { content: "\2248"; }
+#screen-tftdle.tftdle-cb .tftdle-cell[data-state="wrong"]::after { content: "\2717"; }
+
+#screen-tftdle.tftdle-cb .match .trait-chip {
+  background: rgba(0, 114, 178, 0.28);
+  border-color: #38BDF8;
+  color: #e0f2fe;
+}
+#screen-tftdle.tftdle-cb .close .trait-chip {
+  background: rgba(230, 159, 0, 0.25);
+  border-color: #E69F00;
+  color: #fef3c7;
+}
+#screen-tftdle.tftdle-cb .wrong .trait-chip {
+  background: rgba(75, 85, 99, 0.45);
+  border-color: #9CA3AF;
+  color: #e5e7eb;
+  opacity: 0.85;
+}
+
+#screen-tftdle.tftdle-cb .legend-chip.match {
+  background: rgba(0, 114, 178, 0.25);
+  border: 2px solid #0072B2;
+  color: #cfe8ff;
+}
+#screen-tftdle.tftdle-cb .legend-chip.close {
+  background: rgba(230, 159, 0, 0.22);
+  border: 2px dashed #E69F00;
+  color: #ffe2a8;
+}
+#screen-tftdle.tftdle-cb .legend-chip.wrong {
+  background: rgba(75, 85, 99, 0.45);
+  border: 2px dotted #9CA3AF;
+  color: #e5e7eb;
+}
+#screen-tftdle.tftdle-cb .legend-chip[data-sym]::before {
+  content: attr(data-sym) " ";
+  font-weight: 800;
+}
+
 /* Result reveal card */
 .tftdle-result-card {
   display: flex;

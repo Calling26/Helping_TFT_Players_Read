@@ -12,7 +12,11 @@ const TFTdle = {
   champions: [],
   target: null,
   guesses: [],
-  maxGuesses: 8,
+  maxGuessesAll: 8,
+  maxGuessesCurrent: 6,
+  get maxGuesses() {
+    return this.poolMode === "current" ? this.maxGuessesCurrent : this.maxGuessesAll;
+  },
   gameOver: false,
   won: false,
   streak: 0,
@@ -20,7 +24,7 @@ const TFTdle = {
   currentSetNum: 18,
 
   async load() {
-    const res = await fetch("tftdle_champions.json?v=2");
+    const res = await fetch("tftdle_champions.json?v=4");
     if (!res.ok) throw new Error("Failed to load tftdle_champions.json");
     const raw = await res.json();
     this.champions = raw.filter((c) => c.cost >= 1 && c.cost <= 10);
@@ -155,6 +159,18 @@ const TFTdleUI = {
       });
     }
 
+    // Colorblind Mode toggle (persisted in localStorage)
+    const cbOn = localStorage.getItem("tftdle_colorblind") === "1";
+    TFTdleUI._applyColorblind(cbOn);
+    const cbBtn = document.getElementById("tftdle-cb-toggle");
+    if (cbBtn) {
+      cbBtn.addEventListener("click", () => {
+        const next = localStorage.getItem("tftdle_colorblind") !== "1";
+        localStorage.setItem("tftdle_colorblind", next ? "1" : "0");
+        TFTdleUI._applyColorblind(next);
+      });
+    }
+
     // Guess input events
     const input = document.getElementById("tftdle-guess-input");
     if (input) {
@@ -218,14 +234,27 @@ const TFTdleUI = {
     }
   },
 
+  _applyColorblind(on) {
+    const screen = document.getElementById("screen-tftdle");
+    if (screen) screen.classList.toggle("tftdle-cb", !!on);
+    const btn = document.getElementById("tftdle-cb-toggle");
+    if (btn) {
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("on", !!on);
+      btn.textContent = on ? "Colorblind Mode: On" : "Colorblind Mode: Off";
+    }
+  },
+
   _renderMeta() {
-    const left = TFTdle.maxGuesses - TFTdle.guesses.length;
+    const used = TFTdle.guesses.length;
+    const max = TFTdle.maxGuesses;
+    const left = max - used;
     const el = document.getElementById("tftdle-meta");
     if (el) {
       const poolLabel = TFTdle.poolMode === "current" ? "Set " + TFTdle.currentSetNum : "All Sets";
       el.textContent = TFTdle.gameOver
-        ? "Round finished (" + poolLabel + ")"
-        : left + " guess" + (left !== 1 ? "es" : "") + " remaining (" + poolLabel + ")";
+        ? "Round finished — " + used + " / " + max + " (" + poolLabel + ")"
+        : "Guess " + used + " / " + max + " — " + left + " remaining (" + poolLabel + ")";
     }
   },
 
@@ -271,15 +300,16 @@ const TFTdleUI = {
 
     // Cost (with direction arrow)
     const costArrow = _arrow(champion.cost, TFTdle.target.cost, result.cost);
-    tr.appendChild(_makeCell(champion.cost + "g " + costArrow, result.cost));
+    tr.appendChild(_makeCell(champion.cost + "g", result.cost, costArrow));
 
     // Range
     const rangeArrow = _arrow(champion.range, TFTdle.target.range, result.range);
-    tr.appendChild(_makeCell(champion.range + " " + rangeArrow, result.range));
+    tr.appendChild(_makeCell(String(champion.range), result.range, rangeArrow));
 
     // Traits
     const tdTraits = document.createElement("td");
     tdTraits.className = "tftdle-cell tftdle-cell--traits " + result.traits;
+    tdTraits.dataset.state = result.traits;
     tdTraits.innerHTML = champion.traits
       .map((t) => '<span class="trait-chip">' + _esc(t) + "</span>")
       .join(" ");
@@ -297,12 +327,13 @@ const TFTdleUI = {
     if (!TFTdle.gameOver) { el.innerHTML = ""; return; }
 
     const t = TFTdle.target;
+    const guessInfo = TFTdle.guesses.length + " / " + TFTdle.maxGuesses;
     const title = TFTdle.won ? "You got it!" : "Out of guesses!";
     const summary = TFTdle.won
-      ? "<strong>" + _esc(t.name) + "</strong> — Set " + t.set +
-        ", " + t.cost + "g, " + _esc(t.traits.join(", "))
-      : "The answer was <strong>" + _esc(t.name) + "</strong> — Set " +
-        t.set + ", " + t.cost + "g, " + _esc(t.traits.join(", "));
+      ? "Solved in <strong>" + guessInfo + "</strong> — <strong>" + _esc(t.name) + "</strong> (Set " + t.set +
+        ", " + t.cost + "g, " + _esc(t.traits.join(", ")) + ")"
+      : guessInfo + " guesses used — The answer was <strong>" + _esc(t.name) + "</strong> (Set " +
+        t.set + ", " + t.cost + "g, " + _esc(t.traits.join(", ")) + ")";
 
     const streakLine =
       TFTdle.won && TFTdle.streak > 0
@@ -438,10 +469,17 @@ const TFTdleUI = {
 
 // ------ tiny helpers ------
 
-function _makeCell(text, cls) {
+function _makeCell(text, cls, arrow) {
   const td = document.createElement("td");
   td.className = "tftdle-cell " + cls;
+  td.dataset.state = cls;
   td.textContent = text;
+  if (arrow) {
+    const span = document.createElement("span");
+    span.className = "tftdle-arrow";
+    span.textContent = arrow;
+    td.appendChild(span);
+  }
   return td;
 }
 
