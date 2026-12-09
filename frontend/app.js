@@ -87,7 +87,7 @@ const DataStore = {
   unlockables: [],
 
   async load() {
-    const res = await fetch("data.json?v=4");
+    const res = await fetch("data.json?v=6");
     if (!res.ok) throw new Error("Failed to load data.json");
     const data = await res.json();
     this.champions = data.champions || [];
@@ -104,6 +104,15 @@ const DataStore = {
     );
   },
 };
+
+/** Return true only when a champion has a real, non-empty spell distinct from its own name. */
+function hasValidSpell(champ, minDescLen = 15) {
+  if (!champ || !champ.spell) return false;
+  const sName = (champ.spell.name || "").trim();
+  const sDesc = (champ.spell.description || champ.spell.desc || "").trim();
+  if (!sName || sName.toLowerCase() === (champ.name || "").trim().toLowerCase()) return false;
+  return sDesc.length >= minDescLen;
+}
 
 /**
  * Generate up to `count` distinct, TFT-safe number-mutated variants of an unlock condition.
@@ -325,73 +334,38 @@ const QuizEngine = {
     }
   },
 
-  // ── Mode 2: Reverse Recall ─────────────────
+  // ── Mode 2: Reverse Recall (Champion Spells only) ──
   _genReverseRecall() {
-    const champPool = shuffle(DataStore.champions).filter((c) => c.spell && c.spell.desc);
-    if (champPool.length > 0) {
-      for (const champ of champPool) {
-        let displayText = resolveSpellText(champ.spell.desc, champ.spell.variables, 1);
-        if (displayText.length < 15) continue;
-        const escaped = champ.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const nameRegex = new RegExp(`\\b(?:Mega\\s+)?${escaped}\\w*\\b`, "gi");
-        displayText = displayText.replace(nameRegex, "......");
-
-        const otherNames = DataStore.champions
-          .filter((c) => c.name !== champ.name)
-          .map((c) => c.name);
-        this.questions.push({
-          type: "reverse-recall",
-          promptQuestion: "Which champion has this ability?",
-          spellText: displayText,
-          spellName: champ.spell.name,
-          answer: champ.name,
-          options: this._buildOptions(champ.name, [...new Set(otherNames)], 3),
-        });
-        if (this.questions.length >= this.totalQuestions) break;
-      }
-      return;
+    const champNames = [...new Set(DataStore.champions.map((c) => c.name))];
+    const champIcons = {};
+    for (const c of DataStore.champions) {
+      if (c.icon) champIcons[c.name] = c.icon;
     }
 
-    // Official DDragon Set 19 fallback: Augments & Unlockables with non-empty descriptions
-    const clueEntries = [
-      ...DataStore.augments
-        .filter((a) => (a.description || a.desc || "").length > 20)
-        .map((a) => ({
-          kind: "augment",
-          name: a.name,
-          icon: a.icon || "",
-          text: a.description || a.desc,
-        })),
-      ...DataStore.unlockables
-        .filter((u) => (u.description || "").length > 15)
-        .map((u) => ({
-          kind: "unlockable",
-          name: u.name,
-          icon: u.icon || "",
-          text: u.description,
-        })),
-    ];
+    const clueEntries = DataStore.champions
+      .filter((c) => hasValidSpell(c, 15))
+      .map((c) => ({
+        name: c.name,
+        icon: c.icon || "",
+        text: resolveSpellText(c.spell.description || c.spell.desc, c.spell.variables || {}, 1),
+      }));
 
     for (const entry of shuffle(clueEntries)) {
       const escaped = entry.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const nameRegex = new RegExp(`\\b${escaped}\\w*\\b`, "gi");
-      const displayText = entry.text.replace(nameRegex, "......");
+      const nameRegex = new RegExp(`\\b(?:Mega\\s+)?${escaped}\\w*\\b`, "gi");
+      const displayText = entry.text.replace(nameRegex, "......").trim();
+      if (displayText.length < 15) continue;
 
-      const sameKind = clueEntries.filter((e) => e.kind === entry.kind && e.name !== entry.name);
-      const otherNames = [...new Set(sameKind.map((e) => e.name))];
+      const otherNames = champNames.filter((n) => n !== entry.name);
       const options = this._buildOptions(entry.name, otherNames, 3);
       const optionIcons = {};
       for (const opt of options) {
-        const match = clueEntries.find((e) => e.kind === entry.kind && e.name === opt);
-        if (match && match.icon) optionIcons[opt] = match.icon;
+        if (champIcons[opt]) optionIcons[opt] = champIcons[opt];
       }
 
       this.questions.push({
         type: "reverse-recall",
-        promptQuestion:
-          entry.kind === "unlockable"
-            ? "Which unlockable champion has this unlock condition?"
-            : "Which Set 19 augment has this description?",
+        promptQuestion: "Which champion has this ability?",
         spellText: displayText,
         answer: entry.name,
         options,
@@ -435,15 +409,59 @@ const QuizEngine = {
     }
   },
 
-  // ── Mode 5: Spot the Error (Set 19 Augments Only) ──
+  // ── Mode 5: Spot the Error (Weighted 70% Champion Spells / 30% Augments) ──
   _genSpotTheError() {
-    const pool = shuffle(DataStore.augments)
-      .filter((a) => (a.description || a.desc || "").length > 20 && /\d/.test(a.description || a.desc))
-      .map((a) => ({
-        name: a.name,
-        icon: a.icon || "",
-        spell: { name: "Set 19 Augment", desc: a.description || a.desc, variables: {} },
-      }));
+    const augEntries = shuffle(
+      DataStore.augments
+        .filter((a) => (a.description || a.desc || "").trim().length > 20 && /\d/.test(a.description || a.desc))
+        .map((a) => ({
+          kind: "augment",
+          name: a.name,
+          icon: a.icon || "",
+          spell: { name: "Set 19 Augment", desc: (a.description || a.desc).trim(), variables: {} },
+        }))
+    );
+
+    let champEntries = shuffle(
+      DataStore.champions
+        .filter((c) => hasValidSpell(c, 20))
+        .map((c) => ({
+          kind: "champion",
+          name: c.name,
+          icon: c.icon || "",
+          spell: {
+            name: c.spell.name,
+            desc: (c.spell.description || c.spell.desc).trim(),
+            variables: c.spell.variables || {},
+          },
+        }))
+    );
+
+    this._recentSpotChamps = this._recentSpotChamps || [];
+    const recent = new Set(this._recentSpotChamps);
+    champEntries = [
+      ...champEntries.filter((e) => !recent.has(e.name)),
+      ...champEntries.filter((e) => recent.has(e.name)),
+    ];
+
+    const pool = [];
+    let ci = 0;
+    let ai = 0;
+    let lastName = null;
+    while (ci < champEntries.length || ai < augEntries.length) {
+      const wantChamp = Math.random() < 0.7;
+      let next;
+      if ((wantChamp && ci < champEntries.length) || ai >= augEntries.length) {
+        next = champEntries[ci++];
+      } else {
+        next = augEntries[ai++];
+      }
+      if (next.name === lastName) continue;
+      pool.push(next);
+      lastName = next.name;
+    }
+
+    const addedSpotChamps = [];
 
     // ── Keyword swap rules ──
     const swapRules = [
@@ -681,8 +699,15 @@ const QuizEngine = {
         renderedHtml: htmlDesc,
         explanation: explanation,
       });
+      if (champ.kind === "champion") {
+        addedSpotChamps.push(champ.name);
+      }
 
       if (this.questions.length >= this.totalQuestions) break;
+    }
+
+    if (addedSpotChamps.length) {
+      this._recentSpotChamps = [...this._recentSpotChamps, ...addedSpotChamps].slice(-20);
     }
   },
 
@@ -1068,8 +1093,8 @@ const UI = {
           <div class="img-fallback" style="display:none; font-size:0.8rem; font-weight:700; text-align:center; padding:4px; line-height:1.1; word-break:break-word; color:var(--text-primary);">${this._escapeAttr(champ.name)}</div>
         </div>
         <div>
-          <h3 style="font-size:1.3rem; font-weight:700; color:var(--text-primary); margin-bottom:3px;">${champ.name}</h3>
-          <p style="font-size:0.88rem; color:var(--accent-primary); font-weight:500;">${champ.spell.name || "Ability"}</p>
+          <h3 style="font-size:1.3rem; font-weight:700; color:var(--text-primary); margin-bottom:3px;">${escapeHtml(champ.name)}</h3>
+          <p style="font-size:0.88rem; color:var(--accent-primary); font-weight:500;">${escapeHtml((champ.spell && champ.spell.name) || "Set 19 Augment")}</p>
         </div>
       </div>
       <div class="spell-text-box spot-error-box">${q.renderedHtml}</div>

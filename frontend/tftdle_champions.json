@@ -4,13 +4,13 @@
     "name": "Ahri",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "K/DA",
       "Choreographer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_19_Ahri.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_19_Ahri.png"
   },
   {
     "id": "DA_Akali_TrueDamage19",
@@ -23,7 +23,7 @@
       "Freestyle"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Akali_TrueDamage19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Akali_TrueDamage19.png"
   },
   {
     "id": "DA_AkaliKDA19",
@@ -35,7 +35,7 @@
       "K/DA"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_AkaliKDA19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_AkaliKDA19.png"
   },
   {
     "id": "DA_Alistar19",
@@ -47,21 +47,21 @@
       "Country"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alistar19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alistar19.png"
   },
   {
     "id": "DA_Alune19",
     "name": "Alune",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Heartsteel",
       "Manager",
       "Prodigy"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Alune19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png"
   },
   {
     "id": "DA_Amumu19",
@@ -73,72 +73,72 @@
       "Emo"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Amumu19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Amumu19.png"
   },
   {
     "id": "DA_Annie19",
     "name": "Annie",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Ionic Spark",
       "Arcanist",
       "Juggernaut"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Annie19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Annie19.png"
   },
   {
     "id": "DA_Aphelios19",
     "name": "Aphelios",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Heartsteel"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aphelios19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aphelios19.png"
   },
   {
     "id": "DA_Ashe19",
     "name": "Ashe",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Beach Pop",
       "Swiftstriker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ashe19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ashe19.png"
   },
   {
     "id": "DA_Aurora19",
     "name": "Aurora",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Ionic Spark",
       "Renegade"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Aurora19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aurora19.png"
   },
   {
     "id": "DA_Bard19",
     "name": "Bard",
     "set": 19,
     "cost": 3,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Jazz",
       "Swiftstriker"
     ],
     "gender": "Other",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Bard19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Bard19.png"
   },
   {
     "id": "DA_BaronNashor19",
@@ -150,7 +150,7 @@
       "One Monster Band"
     ],
     "gender": "Other",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_BaronNashor19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_BaronNashor19.png"
   },
   {
     "id": "DA_Braum19",
@@ -163,7 +163,7 @@
       "Juggernaut"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Braum19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Braum19.png"
   },
   {
     "id": "DA_Briar19",
@@ -176,7 +176,7 @@
       "Slayer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Briar19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Briar19.png"
   },
   {
     "id": "DA_Camille19",
@@ -189,20 +189,20 @@
       "Slayer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Camille19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Camille19.png"
   },
   {
     "id": "DA_Draven19",
     "name": "Draven",
     "set": 19,
     "cost": 3,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Illbeats",
       "Trickshot"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Draven19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Draven19.png"
   },
   {
     "id": "DA_DrMundo19",
@@ -215,7 +215,7 @@
       "Manager"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_DrMundo19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_DrMundo19.png"
   },
   {
     "id": "DA_Ekko19",
@@ -229,7 +229,7 @@
       "Prodigy"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ekko19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ekko19.png"
   },
   {
     "id": "DA_Elise19",
@@ -242,7 +242,7 @@
       "Frontman"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Elise19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Elise19.png"
   },
   {
     "id": "DA_Evelynn19",
@@ -255,20 +255,20 @@
       "Renegade"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Evelynn19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Evelynn19.png"
   },
   {
     "id": "DA_Ezreal19",
     "name": "Ezreal",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Heartsteel",
       "Encore"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ezreal19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ezreal19.png"
   },
   {
     "id": "DA_Galio19",
@@ -281,7 +281,7 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Galio19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Galio19.png"
   },
   {
     "id": "DA_Garen19",
@@ -294,20 +294,20 @@
       "Choreographer"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Garen19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Garen19.png"
   },
   {
     "id": "DA_Gnar19",
     "name": "Gnar",
     "set": 19,
     "cost": 1,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Pentakill",
       "Trickshot"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gnar19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gnar19.png"
   },
   {
     "id": "DA_Gragas19",
@@ -320,20 +320,20 @@
       "Juggernaut"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gragas19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gragas19.png"
   },
   {
     "id": "DA_Graves19",
     "name": "Graves",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 2,
     "traits": [
       "Beach Pop",
       "Renegade"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Graves19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Graves19.png"
   },
   {
     "id": "DA_Gwen19",
@@ -346,7 +346,7 @@
       "Melodic Heart"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Gwen19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gwen19.png"
   },
   {
     "id": "DA_Illaoi19",
@@ -359,21 +359,21 @@
       "Frontman"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Illaoi19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Illaoi19.png"
   },
   {
     "id": "DA_Janna19",
     "name": "Janna",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Windblessed",
       "Gu Feng",
       "Prodigy"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Janna19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Janna19.png"
   },
   {
     "id": "DA_Jax19",
@@ -387,59 +387,59 @@
       "Swiftstriker"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jax19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jax19.png"
   },
   {
     "id": "DA_Jhin19",
     "name": "Jhin",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Classical",
       "Encore"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jhin19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jhin19.png"
   },
   {
     "id": "DA_Jinx19",
     "name": "Jinx",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Ionic Spark",
       "Hitmaker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Jinx19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jinx19.png"
   },
   {
     "id": "DA_Kaisa19",
     "name": "Kai'Sa",
     "set": 19,
     "cost": 3,
-    "range": 1,
+    "range": 4,
     "traits": [
       "K/DA",
       "Trickshot"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kaisa19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kaisa19.png"
   },
   {
     "id": "DA_Karthus19",
     "name": "Karthus",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Pentakill",
       "Arcanist"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Karthus19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Karthus19.png"
   },
   {
     "id": "DA_Katarina19",
@@ -452,20 +452,20 @@
       "Slayer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Katarina19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Katarina19.png"
   },
   {
     "id": "DA_Kayle19",
     "name": "Kayle",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Pentakill",
       "Swiftstriker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayle19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayle19.png"
   },
   {
     "id": "DA_Kayn19",
@@ -478,7 +478,7 @@
       "Slayer"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kayn19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayn19.png"
   },
   {
     "id": "DA_Kennen19",
@@ -491,7 +491,7 @@
       "Bodyguard"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kennen19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kennen19.png"
   },
   {
     "id": "DA_Kobuko19",
@@ -504,7 +504,7 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Kobuko19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png"
   },
   {
     "id": "DA_KSante19",
@@ -517,7 +517,7 @@
       "Bodyguard"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_KSante19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_KSante19.png"
   },
   {
     "id": "DA_LeeSin19",
@@ -529,7 +529,7 @@
       "Gu Feng"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_LeeSin19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_LeeSin19.png"
   },
   {
     "id": "DA_Leona19",
@@ -543,7 +543,7 @@
       "Manager"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Leona19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Leona19.png"
   },
   {
     "id": "DA_Lillia19",
@@ -556,7 +556,7 @@
       "Bodyguard"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lillia19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lillia19.png"
   },
   {
     "id": "DA_Locke19",
@@ -568,87 +568,87 @@
       "Rock",
       "Swiftstriker"
     ],
-    "gender": "Other",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Locke19.png"
+    "gender": "Male",
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Locke19.png"
   },
   {
     "id": "DA_Lucian19",
     "name": "Lucian",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Jazz",
       "Encore",
       "Hitmaker"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lucian19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lucian19.png"
   },
   {
     "id": "DA_Lulu19",
     "name": "Lulu",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Hyperpop",
       "Choreographer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lulu19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lulu19.png"
   },
   {
     "id": "DA_Lux19",
     "name": "Lux",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Ionic Spark",
       "Prodigy"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Lux19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lux19.png"
   },
   {
     "id": "DA_Malzahar19",
     "name": "Malzahar",
     "set": 19,
     "cost": 3,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Composer",
       "Prodigy"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Malzahar19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Malzahar19.png"
   },
   {
     "id": "DA_Mel19",
     "name": "Mel",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "R&B",
       "Arcanist"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mel19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mel19.png"
   },
   {
     "id": "DA_MissFortune19",
     "name": "Miss Fortune",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "8-Bit",
       "Hitmaker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_MissFortune19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_MissFortune19.png"
   },
   {
     "id": "DA_Mordekaiser19",
@@ -660,7 +660,7 @@
       "Pentakill"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Mordekaiser19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mordekaiser19.png"
   },
   {
     "id": "DA_Nasus19",
@@ -673,34 +673,34 @@
       "Bodyguard"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nasus19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nasus19.png"
   },
   {
     "id": "DA_Neeko19",
     "name": "Neeko",
     "set": 19,
     "cost": 1,
-    "range": 1,
+    "range": 4,
     "traits": [
       "K/DA",
       "Encore",
       "Prodigy"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Neeko19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Neeko19.png"
   },
   {
     "id": "DA_Nidalee19",
     "name": "Nidalee",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Mariachi",
       "Choreographer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nidalee19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nidalee19.png"
   },
   {
     "id": "DA_Nunu19",
@@ -713,7 +713,7 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Nunu19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nunu19.png"
   },
   {
     "id": "DA_Olaf19",
@@ -727,7 +727,7 @@
       "Juggernaut"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Olaf19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Olaf19.png"
   },
   {
     "id": "DA_Pyke19",
@@ -740,7 +740,7 @@
       "Renegade"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Pyke19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Pyke19.png"
   },
   {
     "id": "DA_Qiyana19",
@@ -753,7 +753,7 @@
       "Renegade"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Qiyana19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Qiyana19.png"
   },
   {
     "id": "DA_Rakan19",
@@ -766,7 +766,7 @@
       "Choreographer"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rakan19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rakan19.png"
   },
   {
     "id": "DA_Rell19",
@@ -779,20 +779,20 @@
       "Beat Master"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Rell19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rell19.png"
   },
   {
     "id": "DA_RenataGlasc19",
     "name": "Renata Glasc",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Classical",
       "Choreographer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_RenataGlasc19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_RenataGlasc19.png"
   },
   {
     "id": "DA_Renekton19",
@@ -805,46 +805,46 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Renekton19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Renekton19.png"
   },
   {
     "id": "DA_Samira19",
     "name": "Samira",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 2,
     "traits": [
       "Classical",
       "Renegade",
       "Trickshot"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Samira19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Samira19.png"
   },
   {
     "id": "DA_Senna19",
     "name": "Senna",
     "set": 19,
     "cost": 3,
-    "range": 1,
+    "range": 4,
     "traits": [
       "True Damage",
       "Hitmaker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Senna19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Senna19.png"
   },
   {
     "id": "DA_Seraphine19_Indie",
     "name": "Seraphine",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Indie"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Seraphine19_Indie.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Seraphine19_Indie.png"
   },
   {
     "id": "DA_Sett19",
@@ -857,7 +857,7 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sett19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sett19.png"
   },
   {
     "id": "DA_Shyvana19",
@@ -870,7 +870,7 @@
       "Frontman"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Shyvana19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Shyvana19.png"
   },
   {
     "id": "DA_Smeech19",
@@ -882,20 +882,20 @@
       "Jazz",
       "Slayer"
     ],
-    "gender": "Other",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Smeech19.png"
+    "gender": "Male",
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png"
   },
   {
     "id": "DA_Sona19",
     "name": "Sona",
     "set": 19,
     "cost": 7,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Producer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Sona19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sona19.png"
   },
   {
     "id": "DA_Swain19",
@@ -909,33 +909,33 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Swain19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Swain19.png"
   },
   {
     "id": "DA_Syndra19",
     "name": "Syndra",
     "set": 19,
     "cost": 3,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Beach Pop",
       "Choreographer"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Syndra19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Syndra19.png"
   },
   {
     "id": "DA_Taliyah19",
     "name": "Taliyah",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Beach Pop",
       "Encore"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taliyah19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taliyah19.png"
   },
   {
     "id": "DA_Taric19",
@@ -948,20 +948,20 @@
       "Juggernaut"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Taric19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taric19.png"
   },
   {
     "id": "DA_Teemo19",
     "name": "Teemo",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Hyperpop",
       "Hype Man"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Teemo19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Teemo19.png"
   },
   {
     "id": "DA_Thresh19",
@@ -974,7 +974,7 @@
       "Frontman"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Thresh19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Thresh19.png"
   },
   {
     "id": "DA_Tibbers19",
@@ -987,59 +987,59 @@
       "Bodyguard"
     ],
     "gender": "Other",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tibbers19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tibbers19.png"
   },
   {
     "id": "DA_Tristana19",
     "name": "Tristana",
     "set": 19,
     "cost": 2,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Hyperpop",
       "Hitmaker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Tristana19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tristana19.png"
   },
   {
     "id": "DA_TwistedFate19",
     "name": "Twisted Fate",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Tango",
       "Trickshot"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_TwistedFate19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_TwistedFate19.png"
   },
   {
     "id": "DA_Varus19",
     "name": "Varus",
     "set": 19,
     "cost": 1,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Rock",
       "Encore"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Varus19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Varus19.png"
   },
   {
     "id": "DA_Vayne19",
     "name": "Vayne",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Rock",
       "Trickshot"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vayne19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vayne19.png"
   },
   {
     "id": "DA_Vi19",
@@ -1052,7 +1052,7 @@
       "Juggernaut"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vi19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vi19.png"
   },
   {
     "id": "DA_Viego19",
@@ -1066,20 +1066,20 @@
       "Slayer"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Viego19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Viego19.png"
   },
   {
     "id": "DA_Vladimir19",
     "name": "Vladimir",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Classical",
       "Arcanist"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Vladimir19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vladimir19.png"
   },
   {
     "id": "DA_Wukong19",
@@ -1091,20 +1091,20 @@
       "Gu Feng"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Wukong19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Wukong19.png"
   },
   {
     "id": "DA_Xayah19",
     "name": "Xayah",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Gu Feng",
       "Hitmaker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Xayah19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Xayah19.png"
   },
   {
     "id": "DA_Yasuo19",
@@ -1117,7 +1117,7 @@
       "Slayer"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yasuo19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yasuo19.png"
   },
   {
     "id": "DA_Yone19",
@@ -1130,7 +1130,7 @@
       "Slayer"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yone19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yone19.png"
   },
   {
     "id": "DA_Yorick19",
@@ -1143,33 +1143,33 @@
       "Juggernaut"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yorick19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yorick19.png"
   },
   {
     "id": "DA_Yunara19",
     "name": "Yunara",
     "set": 19,
     "cost": 1,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Ionic Spark",
       "Swiftstriker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yunara19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yunara19.png"
   },
   {
     "id": "DA_Yuumi19",
     "name": "Yuumi",
     "set": 19,
     "cost": 4,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Illbeats",
       "Encore"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Yuumi19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yuumi19.png"
   },
   {
     "id": "DA_Zac19",
@@ -1182,46 +1182,46 @@
       "Juggernaut"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zac19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zac19.png"
   },
   {
     "id": "DA_Zeri19",
     "name": "Zeri",
     "set": 19,
     "cost": 5,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Goth",
       "Swiftstriker"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zeri19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zeri19.png"
   },
   {
     "id": "DA_Ziggs19",
     "name": "Ziggs",
     "set": 19,
     "cost": 1,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Hyperpop",
       "Arcanist",
       "Swiftstriker"
     ],
     "gender": "Male",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Ziggs19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ziggs19.png"
   },
   {
     "id": "DA_Zoe19",
     "name": "Zoe",
     "set": 19,
     "cost": 1,
-    "range": 1,
+    "range": 4,
     "traits": [
       "Beach Pop",
       "Arcanist"
     ],
     "gender": "Female",
-    "image": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-champion/DA_Zoe19.png"
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zoe19.png"
   }
 ]

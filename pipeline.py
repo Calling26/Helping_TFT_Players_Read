@@ -109,6 +109,12 @@ SET19_CHAMPION_TRAITS = {
     "DA_Zoe19": ["Beach Pop", "Arcanist"],
 }
 
+# Verified Set 19 champion spells extracted from CommunityDragon TFT Unreal localization
+try:
+    from set19_spells_draft import SET19_CHAMPION_SPELLS
+except ImportError:
+    SET19_CHAMPION_SPELLS: dict[str, dict] = {}
+
 
 def fetch_json(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "TFT-Quiz-App/1.0"})
@@ -174,12 +180,29 @@ def main():
 
         raw_ability = v.get("ability")
         spell = None
-        if isinstance(raw_ability, dict) and (raw_ability.get("name") or raw_ability.get("desc")):
-            spell = {
-                "name": raw_ability.get("name", ""),
-                "desc": clean_description(raw_ability.get("desc", "")),
-                "variables": raw_ability.get("variables", {}),
-            }
+        if isinstance(raw_ability, dict):
+            ab_name = (raw_ability.get("name") or "").strip()
+            ab_desc = clean_description(raw_ability.get("desc", "") or raw_ability.get("description", ""))
+            if ab_name and ab_name.lower() != name.strip().lower() and ab_desc:
+                spell = {
+                    "name": ab_name,
+                    "desc": ab_desc,
+                    "description": ab_desc,
+                    "variables": raw_ability.get("variables", {}),
+                }
+
+        if spell is None:
+            draft_spell = SET19_CHAMPION_SPELLS.get(champ_id) or SET19_CHAMPION_SPELLS.get(k)
+            if isinstance(draft_spell, dict):
+                sp_name = (draft_spell.get("name") or "").strip()
+                sp_desc = clean_description(draft_spell.get("description") or draft_spell.get("desc") or "")
+                if sp_name and sp_name.lower() != name.strip().lower() and sp_desc:
+                    spell = {
+                        "name": sp_name,
+                        "desc": sp_desc,
+                        "description": sp_desc,
+                        "variables": draft_spell.get("variables", {}),
+                    }
 
         # Attach unlockable metadata if present in tft-unlockable.json
         u_raw = unlockables_raw.get(champ_id) or unlockables_raw.get(k)
