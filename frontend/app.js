@@ -295,6 +295,13 @@ const QuizEngine = {
     const allTraitNames = [
       ...new Set(DataStore.champions.flatMap((c) => c.traits || []).filter(Boolean)),
     ];
+    const allSpellNames = [
+      ...new Set(
+        DataStore.champions
+          .filter((c) => hasValidSpell(c))
+          .map((c) => c.spell.name.trim())
+      ),
+    ];
 
     for (const champ of pool) {
       const otherNames = DataStore.champions
@@ -315,19 +322,35 @@ const QuizEngine = {
         3
       );
 
+      const subs = [
+        { prompt: "Which champion is this?", answer: champ.name, options: nameOptions },
+        {
+          type: "multi-trait",
+          prompt: "Which traits does this champion have? (Select all that apply)",
+          answer: champTraits,
+          options: traitChipOptions,
+        },
+        { prompt: "What is this champion's gold cost?", answer: String(champ.cost), options: costOptions },
+      ];
+
+      if (hasValidSpell(champ)) {
+        const spellName = champ.spell.name.trim();
+        const spellDesc = (champ.spell.description || champ.spell.desc || "").trim();
+        const otherSpellNames = allSpellNames.filter((s) => s !== spellName);
+        const spellOptions = this._buildOptions(spellName, otherSpellNames, 3);
+        subs.push({
+          type: "spell-name",
+          prompt: "What is this champion's Set 19 spell name?",
+          answer: spellName,
+          spellDescription: spellDesc,
+          options: spellOptions,
+        });
+      }
+
       this.questions.push({
         type: "flashcard",
         champion: champ,
-        subs: [
-          { prompt: "Which champion is this?", answer: champ.name, options: nameOptions },
-          {
-            type: "multi-trait",
-            prompt: "Which traits does this champion have? (Select all that apply)",
-            answer: champTraits,
-            options: traitChipOptions,
-          },
-          { prompt: "What is this champion's gold cost?", answer: String(champ.cost), options: costOptions },
-        ],
+        subs,
       });
 
       if (this.questions.length >= this.totalQuestions) break;
@@ -1023,12 +1046,20 @@ const UI = {
     this.el.btnNext.classList.add("hidden");
 
     const isMultiTrait = sub.type === "multi-trait";
+    const isSpellName = sub.type === "spell-name";
     const traitIconMap = {};
     if (isMultiTrait) {
       for (const t of DataStore.traits) {
         if (t.name && t.icon) traitIconMap[t.name.toLowerCase()] = t.icon;
       }
     }
+
+    const champMetaHtml = isSpellName
+      ? `<div class="flashcard-champ-meta" style="text-align:center;margin-bottom:10px;">
+          <strong style="color:var(--text-primary);font-size:1.05rem;">${escapeHtml(champ.name)}</strong>
+          <span style="color:var(--text-secondary);font-size:0.85rem;"> · ${champ.cost}g${(champ.traits || []).length ? " · " + escapeHtml(champ.traits.join(", ")) : ""}</span>
+        </div>`
+      : "";
 
     card.innerHTML = `
       <div class="sub-step-indicator">
@@ -1038,6 +1069,7 @@ const UI = {
         <img src="${champ.icon}" alt="${this._escapeAttr(champ.name)}" onerror="this.style.display='none'; const fb = this.nextElementSibling; fb.style.display='flex'; fb.textContent = this.alt;">
         <div class="img-fallback" style="display:none; font-size:0.95rem; font-weight:700; text-align:center; padding:8px; line-height:1.2; word-break:break-word; color:var(--text-primary);">${this._escapeAttr(champ.name)}</div>
       </div>
+      ${champMetaHtml}
       <p class="question-label">Champion Flashcard — Step ${QuizEngine.subStep + 1}/${q.subs.length}</p>
       <p class="question-prompt">${sub.prompt}</p>
       <div class="${isMultiTrait ? "trait-options-grid" : "options-list"}">
@@ -1251,6 +1283,15 @@ const UI = {
 
     if (isCorrect) QuizEngine.subScore++;
     this._showFeedback(isCorrect, isCorrect ? null : `Correct: ${feedbackAnswer}`);
+
+    if (sub.type === "spell-name" && sub.spellDescription) {
+      const descBox = document.createElement("div");
+      descBox.className = "spell-text-box";
+      descBox.style.marginTop = "12px";
+      descBox.style.textAlign = "left";
+      descBox.innerHTML = `<strong>${escapeHtml(sub.answer)}</strong>: ${escapeHtml(sub.spellDescription)}`;
+      this.el.quizCard.appendChild(descBox);
+    }
 
     // After short delay, move to next sub or finish
     this.el.btnSubmit.classList.add("hidden");

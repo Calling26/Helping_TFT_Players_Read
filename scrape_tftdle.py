@@ -1,7 +1,7 @@
 """
-TFTdle Data Scraper (Official Riot Data Dragon Only)
-Fetches Set 19 champions from ddragon.leagueoflegends.com and writes
-frontend/tftdle_champions.json.
+TFTdle Data Scraper (Official Riot Data Dragon + CommunityDragon)
+Combines historical TFT sets (Sets 1–18 from CommunityDragon) with Set 19
+from Riot Data Dragon and writes frontend/tftdle_champions.json.
 """
 
 import json
@@ -9,6 +9,8 @@ import os
 import urllib.request
 
 DDRAGON_VERSIONS_URL = "https://ddragon.leagueoflegends.com/api/versions.json"
+CDRAGON_URL = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json"
+CDRAGON_GAME_BASE = "https://raw.communitydragon.org/latest/game/"
 OUTPUT_FILE = os.path.join("frontend", "tftdle_champions.json")
 
 GENDER_MAP = {
@@ -98,7 +100,7 @@ _RANGE_GROUPS = {
 SET19_CHAMPION_RANGE = {cid: rng for rng, ids in _RANGE_GROUPS.items() for cid in ids}
 
 
-def get_champion_gender(raw_name: str) -> str:
+def get_champion_gender(raw_name: str, warn: bool = False) -> str:
     clean = raw_name.strip()
     if clean in GENDER_MAP:
         return GENDER_MAP[clean]
@@ -107,26 +109,111 @@ def get_champion_gender(raw_name: str) -> str:
         genders = {GENDER_MAP.get(p, "Other") for p in parts}
         if len(genders) == 1:
             return genders.pop()
-    print(f"WARN gender fallback: {clean}")
+    if warn:
+        print(f"WARN gender fallback: {clean}")
     return "Other"
 
 
-def fetch_json(url: str):
+def normalize_icon(path: str, api_name: str) -> str:
+    """Return a full CDragon URL for a historical champion portrait."""
+    if path and not path.startswith("{"):
+        p = path.lower().replace(".tex", ".png").replace(".dds", ".png")
+        return CDRAGON_GAME_BASE + p
+    guessed = "assets/ux/tft/championsplashes/{}_mobile.png".format(api_name.lower())
+    return CDRAGON_GAME_BASE + guessed
+
+
+def build_trait_lookup(set_data: dict) -> dict:
+    lookup = {}
+    for trait in set_data.get("traits", []):
+        api = trait.get("apiName", "")
+        name = trait.get("name", "")
+        if api and name:
+            lookup[api] = name
+    return lookup
+
+
+def parse_set_champions(set_key: str, set_data: dict, trait_lookup: dict) -> list:
+    set_num = int(set_key)
+    champions = []
+    for champ in set_data.get("champions", []):
+        api = champ.get("apiName", "")
+        if not api:
+            continue
+        name = (champ.get("name") or "").strip()
+        if not name:
+            name = api.split("_", 1)[-1] if "_" in api else api
+        cost = champ.get("cost", 0)
+        if cost < 1:
+            continue
+        raw_traits = champ.get("traits", [])
+        if not raw_traits:
+            continue
+        traits = [
+            trait_lookup.get(t, t.split("_", 1)[-1] if "_" in t else t)
+            for t in raw_traits
+        ]
+        stats = champ.get("stats") or {}
+        range_val = int(round(stats.get("range") or 1))
+        sq = champ.get("squareIcon", "") or ""
+        ico = champ.get("icon", "") or ""
+        if sq and not sq.startswith("{"):
+            image = normalize_icon(sq, api)
+        elif ico and not ico.startswith("{"):
+            image = normalize_icon(ico, api)
+        else:
+            image = normalize_icon("", api)
+        champions.append({
+            "id": api,
+            "name": name,
+            "set": set_num,
+            "cost": cost,
+            "range": range_val,
+            "traits": traits,
+            "gender": get_champion_gender(name, warn=False),
+            "image": image,
+        })
+    return champions
+
+
+def fetch_json(url: str, timeout: int = 30):
     req = urllib.request.Request(url, headers={"User-Agent": "TFT-Quiz-App/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def main():
     print("=" * 55)
-    print("  TFTdle Data Scraper (Riot Data Dragon)")
+    print("  TFTdle Data Scraper (All Sets + Set 19 DDragon)")
     print("=" * 55)
 
+    # 1. Historical TFT sets from CommunityDragon
+    print("\n[1/2] Fetching historical TFT sets from CommunityDragon ...")
+    cdragon_data = fetch_json(CDRAGON_URL, timeout=120)
+    sets = cdragon_data.get("sets", {})
+    hist_keys = sorted([k for k in sets.keys() if k.isdigit() and int(k) < 19], key=int)
+
+    historical_champions = []
+    seen = set()
+    for set_key in hist_keys:
+        set_data = sets[set_key]
+        trait_lookup = build_trait_lookup(set_data)
+        parsed = parse_set_champions(set_key, set_data, trait_lookup)
+        count = 0
+        for c in parsed:
+            key = (c["id"], c["set"])
+            if key not in seen:
+                seen.add(key)
+                historical_champions.append(c)
+                count += 1
+        print(f"  Set {set_key:>2}: {count:>3} champions")
+
+    # 2. Authoritative Set 19 from Riot Data Dragon
+    print("\n[2/2] Fetching Set 19 from Riot Data Dragon ...")
     ver = fetch_json(DDRAGON_VERSIONS_URL)[0]
     url = f"https://ddragon.leagueoflegends.com/cdn/{ver}/data/en_US/tft-champion.json"
     champs_raw = fetch_json(url).get("data", {})
 
-    # Load traits from frontend/data.json if available
     traits_by_id = {}
     data_json_path = os.path.join("frontend", "data.json")
     if os.path.exists(data_json_path):
@@ -140,7 +227,7 @@ def main():
     if missing_ids:
         raise SystemExit(f"Missing attack range mapping for: {missing_ids}")
 
-    champions = []
+    set19_champions = []
     for k, v in champs_raw.items():
         champ_id = v.get("id", k)
         raw_name = (v.get("name") or k).strip()
@@ -160,24 +247,26 @@ def main():
         image_url = f"https://ddragon.leagueoflegends.com/cdn/{ver}/img/tft-champion/{icon_file}" if icon_file else ""
         traits = traits_by_id.get(champ_id) or traits_by_id.get(k) or ["Set 19"]
         assert traits != ["Set 19"], f"Missing real traits for {champ_id}"
-        champions.append({
+        set19_champions.append({
             "id": champ_id,
             "name": name,
             "set": 19,
             "cost": cost,
             "range": SET19_CHAMPION_RANGE[champ_id],
             "traits": traits,
-            "gender": get_champion_gender(gender_key),
+            "gender": get_champion_gender(gender_key, warn=True),
             "image": image_url,
         })
 
-    assert len(champions) == 94, f"Expected 94 champions, got {len(champions)}"
+    assert len(set19_champions) == 94, f"Expected 94 Set 19 champions, got {len(set19_champions)}"
+    print(f"  Set 19: {len(set19_champions):>3} champions (DDragon {ver})")
 
+    all_champions = historical_champions + set19_champions
     os.makedirs("frontend", exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(champions, f, indent=2, ensure_ascii=False)
+        json.dump(all_champions, f, indent=2, ensure_ascii=False)
 
-    print(f"  OK -- wrote {len(champions)} Set 19 champions to {OUTPUT_FILE} (DDragon {ver})")
+    print(f"\n  OK -- wrote {len(all_champions)} total champions ({len(historical_champions)} historical + {len(set19_champions)} Set 19) to {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":

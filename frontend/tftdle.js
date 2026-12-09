@@ -24,7 +24,7 @@ const TFTdle = {
   currentSetNum: 18,
 
   async load() {
-    const res = await fetch("tftdle_champions.json?v=4");
+    const res = await fetch("tftdle_champions.json?v=5");
     if (!res.ok) throw new Error("Failed to load tftdle_champions.json");
     const raw = await res.json();
     this.champions = raw.filter((c) => c.cost >= 1 && c.cost <= 10);
