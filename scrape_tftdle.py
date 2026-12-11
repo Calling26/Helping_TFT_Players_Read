@@ -57,12 +57,52 @@ GENDER_MAP = {
     "Yasuo": "Male", "Yone": "Male", "Yorick": "Male", "Yunara": "Female",
     "Yuumi": "Female", "Zac": "Male", "Zed": "Male", "Zeri": "Female",
     "Ziggs": "Male", "Zilean": "Male", "Zoe": "Female", "Zyra": "Female",
-    "Alune": "Female", "Ao Shin": "Male", "Baron Nashor": "Other", "Daeja": "Female",
-    "Elder Dragon": "Other", "Idas": "Female", "Kobuko": "Male", "Locke": "Male",
-    "Nomsy": "Male", "Norra": "Female", "Norra & Yuumi": "Female", "Poggles": "Other",
-    "Shi Oh Yu": "Female", "Silco": "Male", "Smeech": "Male", "Sohm": "Female",
-    "Sy'fen": "Male", "Terra": "Other", "Tibbers": "Other", "Zippy": "Male",
+    "Alune": "Female", "Ao Shin": "Male", "Baron Nashor": "Other", "Brambleback": "Other",
+    "Cinderling": "Other", "Daeja": "Female", "Elder Dragon": "Other", "Gromp": "Other",
+    "Idas": "Female", "Kobuko": "Male", "Krug": "Other", "Locke": "Male",
+    "Loris": "Male", "Maddie": "Female", "Murkwolf": "Other", "Nomsy": "Male",
+    "Norra": "Female", "Norra & Yuumi": "Female", "Pebbles": "Other", "Poggles": "Other",
+    "Powder": "Female", "Renni": "Female", "Rift Herald": "Other", "Scar": "Male",
+    "Scuttlecrab": "Other", "Sentinel": "Other", "Sevika": "Female", "Shi Oh Yu": "Female",
+    "Silco": "Male", "Smeech": "Male", "Sohm": "Female", "Steb": "Male",
+    "Sy'fen": "Male", "Terra": "Other", "Tibbers": "Other", "Vander": "Male",
+    "Violet": "Female", "Zippy": "Male",
 }
+
+# Authoritative CommunityDragon patch snapshots covering Sets 1–18 + all half-sets
+HISTORICAL_SET_SOURCES = [
+    ("10.5", 1, "sets", "1"),
+    ("10.5", 2, "sets", "2"),
+    ("10.11", 3, "sets", "3"),
+    ("10.18", 3.5, "sets", "3"),
+    ("11.8", 4, "mutator", "TFTSet4"),
+    ("11.8", 4.5, "mutator", "TFTSet4_Act2"),
+    ("11.14", 5, "mutator", "TFT_Set5"),
+    ("14.22", 5.5, "mutator", "TFTSet5_Stage2"),
+    ("12.2", 6, "mutator", "TFT_Set6"),
+    ("13.22", 6.5, "mutator", "TFTSet6_Stage2"),
+    ("13.22", 7, "mutator", "TFTSet7"),
+    ("13.22", 7.5, "mutator", "TFTSet7_Stage2"),
+    ("13.22", 8, "mutator", "TFTSet8"),
+    ("13.22", 8.5, "mutator", "TFTSet8_Stage2"),
+    ("13.22", 9, "mutator", "TFTSet9"),
+    ("13.22", 9.5, "mutator", "TFTSet9_Stage2"),
+    ("14.5", 10, "mutator", "TFTSet10"),
+    ("14.22", 11, "mutator", "TFTSet11"),
+    ("14.22", 12, "mutator", "TFTSet12"),
+    ("latest", 13, "mutator", "TFTSet13_Evolved"),
+    ("latest", 14, "mutator", "TFTSet14"),
+    ("latest", 15, "mutator", "TFTSet15"),
+    ("latest", 16, "mutator", "TFTSet16"),
+    ("latest", 17, "mutator", "TFTSet17"),
+    ("latest", 18, "mutator", "TFTSet18"),
+]
+
+NON_PLAYABLE_KEYWORDS = (
+    "traitclone", "dummy", "summon", "prop", "turret", "debug", "test",
+    "template", "carousel", "augment", "pve", "minion", "crab", "wolf",
+    "raptor", "dragon_pve",
+)
 
 _RANGE_GROUPS = {
     1: [
@@ -114,13 +154,13 @@ def get_champion_gender(raw_name: str, warn: bool = False) -> str:
     return "Other"
 
 
-def normalize_icon(path: str, api_name: str) -> str:
+def normalize_icon(path: str, api_name: str, game_base: str = CDRAGON_GAME_BASE) -> str:
     """Return a full CDragon URL for a historical champion portrait."""
     if path and not path.startswith("{"):
         p = path.lower().replace(".tex", ".png").replace(".dds", ".png")
-        return CDRAGON_GAME_BASE + p
+        return game_base + p
     guessed = "assets/ux/tft/championsplashes/{}_mobile.png".format(api_name.lower())
-    return CDRAGON_GAME_BASE + guessed
+    return game_base + guessed
 
 
 def build_trait_lookup(set_data: dict) -> dict:
@@ -133,18 +173,20 @@ def build_trait_lookup(set_data: dict) -> dict:
     return lookup
 
 
-def parse_set_champions(set_key: str, set_data: dict, trait_lookup: dict) -> list:
-    set_num = int(set_key)
-    champions = []
+def parse_set_champions(set_num: float, set_data: dict, trait_lookup: dict, game_base: str) -> list:
+    raw_by_id = {}
     for champ in set_data.get("champions", []):
         api = champ.get("apiName", "")
         if not api:
+            continue
+        api_low = api.lower()
+        if set_num != 18 and any(kw in api_low for kw in NON_PLAYABLE_KEYWORDS):
             continue
         name = (champ.get("name") or "").strip()
         if not name:
             name = api.split("_", 1)[-1] if "_" in api else api
         cost = champ.get("cost", 0)
-        if cost < 1:
+        if not isinstance(cost, (int, float)) or cost < 1 or cost > 10:
             continue
         raw_traits = champ.get("traits", [])
         if not raw_traits:
@@ -158,22 +200,30 @@ def parse_set_champions(set_key: str, set_data: dict, trait_lookup: dict) -> lis
         sq = champ.get("squareIcon", "") or ""
         ico = champ.get("icon", "") or ""
         if sq and not sq.startswith("{"):
-            image = normalize_icon(sq, api)
+            image = normalize_icon(sq, api, game_base)
         elif ico and not ico.startswith("{"):
-            image = normalize_icon(ico, api)
+            image = normalize_icon(ico, api, game_base)
         else:
-            image = normalize_icon("", api)
-        champions.append({
+            image = normalize_icon("", api, game_base)
+        entry = {
             "id": api,
             "name": name,
             "set": set_num,
-            "cost": cost,
+            "cost": int(cost),
             "range": range_val,
             "traits": traits,
             "gender": get_champion_gender(name, warn=False),
             "image": image,
-        })
-    return champions
+        }
+        raw_by_id[api] = entry
+
+    # Collapse duplicate elemental/portal variants with identical names in the same set (e.g. Ryze, Lux, Qiyana, Nomsy)
+    by_name = {}
+    for entry in sorted(raw_by_id.values(), key=lambda c: (len(c["id"]), c["id"])):
+        nkey = entry["name"].lower()
+        if nkey not in by_name:
+            by_name[nkey] = entry
+    return list(by_name.values())
 
 
 def fetch_json(url: str, timeout: int = 30):
@@ -184,29 +234,43 @@ def fetch_json(url: str, timeout: int = 30):
 
 def main():
     print("=" * 55)
-    print("  TFTdle Data Scraper (All Sets + Set 19 DDragon)")
+    print("  TFTdle Data Scraper (All Sets & Half-Sets + Set 19)")
     print("=" * 55)
 
-    # 1. Historical TFT sets from CommunityDragon
-    print("\n[1/2] Fetching historical TFT sets from CommunityDragon ...")
-    cdragon_data = fetch_json(CDRAGON_URL, timeout=120)
-    sets = cdragon_data.get("sets", {})
-    hist_keys = sorted([k for k in sets.keys() if k.isdigit() and int(k) < 19], key=int)
-
+    # 1. Historical TFT sets & half-sets from CommunityDragon patch archives
+    print("\n[1/2] Fetching historical sets & half-sets from CommunityDragon ...")
+    patch_cache = {}
     historical_champions = []
     seen = set()
-    for set_key in hist_keys:
-        set_data = sets[set_key]
+    set_counts = {}
+
+    for patch, set_num, source_kind, source_key in HISTORICAL_SET_SOURCES:
+        if patch not in patch_cache:
+            cdn_url = f"https://raw.communitydragon.org/{patch}/cdragon/tft/en_us.json"
+            patch_cache[patch] = fetch_json(cdn_url, timeout=120)
+        cdata = patch_cache[patch]
+        game_base = f"https://raw.communitydragon.org/{patch}/game/"
+
+        if source_kind == "sets":
+            set_data = cdata.get("sets", {}).get(source_key)
+            if not set_data:
+                raise SystemExit(f"Missing sets[{source_key}] in CDragon patch {patch}")
+        else:
+            set_data = next((e for e in cdata.get("setData", []) if e.get("mutator") == source_key), None)
+            if not set_data:
+                raise SystemExit(f"Missing mutator {source_key} in CDragon patch {patch}")
+
         trait_lookup = build_trait_lookup(set_data)
-        parsed = parse_set_champions(set_key, set_data, trait_lookup)
+        parsed = parse_set_champions(set_num, set_data, trait_lookup, game_base)
         count = 0
         for c in parsed:
-            key = (c["id"], c["set"])
+            key = (c["id"], float(c["set"]))
             if key not in seen:
                 seen.add(key)
                 historical_champions.append(c)
                 count += 1
-        print(f"  Set {set_key:>2}: {count:>3} champions")
+        set_counts[set_num] = count
+        print(f"  Set {str(set_num):>4} ({patch:>6}/{source_key}): {count:>3} champions")
 
     # 2. Authoritative Set 19 from Riot Data Dragon
     print("\n[2/2] Fetching Set 19 from Riot Data Dragon ...")
@@ -259,14 +323,18 @@ def main():
         })
 
     assert len(set19_champions) == 94, f"Expected 94 Set 19 champions, got {len(set19_champions)}"
-    print(f"  Set 19: {len(set19_champions):>3} champions (DDragon {ver})")
+    set_counts[19] = len(set19_champions)
+    print(f"  Set   19 (DDragon {ver}): {len(set19_champions):>3} champions")
 
-    all_champions = historical_champions + set19_champions
+    all_champions = sorted(
+        historical_champions + set19_champions,
+        key=lambda c: (float(c["set"]), c["name"].lower(), c["id"]),
+    )
     os.makedirs("frontend", exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(all_champions, f, indent=2, ensure_ascii=False)
 
-    print(f"\n  OK -- wrote {len(all_champions)} total champions ({len(historical_champions)} historical + {len(set19_champions)} Set 19) to {OUTPUT_FILE}")
+    print(f"\n  OK -- wrote {len(all_champions)} total champions across {len(set_counts)} sets/half-sets to {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
