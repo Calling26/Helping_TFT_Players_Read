@@ -1029,13 +1029,28 @@ body::before {
 .legend-chip.close { background: rgba(251,191,36,.12); border-color: var(--accent-primary); color: var(--accent-primary); }
 .legend-chip.wrong { background: var(--incorrect-bg); border-color: var(--incorrect); color: var(--incorrect); }
 
+/* TFTdle controls toolbar */
+.tftdle-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tftdle-controls-row .tftdle-mode-toggle,
+.tftdle-controls-row .tftdle-set-select,
+.tftdle-controls-row .tftdle-cb-toggle {
+  margin: 0;
+}
+
 /* Bold direction arrow inside TFTdle cells */
 .tftdle-arrow {
   font-weight: 900;
   margin-left: 4px;
   font-size: 1.05em;
 }
-#screen-tftdle.tftdle-hide-arrows .tftdle-hint-arrow {
+#screen-tftdle.tftdle-hide-arrows .tftdle-arrow {
   display: none;
 }
 

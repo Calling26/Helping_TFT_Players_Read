@@ -405,9 +405,11 @@ const TFTdleUI = {
     tdName.textContent = champion.name;
     tr.appendChild(tdName);
 
-    // Set (float comparison arrow; not hidden by Cost/Range Hint Arrows toggle)
-    const setArrow = _arrow(parseFloat(champion.set), parseFloat(TFTdle.target.set), result.set);
-    tr.appendChild(_makeCell("Set " + _fmtSet(champion.set), result.set, setArrow, "tftdle-set-arrow"));
+    // Set (float comparison arrow in All Sets mode; controlled by Hint Arrows toggle)
+    const setArrow = TFTdle.poolMode === "all"
+      ? _arrow(parseFloat(champion.set), parseFloat(TFTdle.target.set), result.set)
+      : "";
+    tr.appendChild(_makeCell("Set " + _fmtSet(champion.set), result.set, setArrow, "tftdle-hint-arrow"));
 
     // Cost (with Hint Arrow)
     const costArrow = _arrow(champion.cost, TFTdle.target.cost, result.cost);

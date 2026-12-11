@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <!-- ═══════════════════ LOADING SCREEN ═══════════════════ -->
@@ -121,15 +121,17 @@
         </div>
         <p class="tftdle-subtitle">Guess the mystery TFT champion with infinite replayable rounds!</p>
         
-        <div class="tftdle-mode-toggle" id="tftdle-mode-toggle">
-          <button class="tftdle-toggle-btn active" data-pool="all">All Sets (Hard)</button>
-          <button class="tftdle-toggle-btn" data-pool="current">Current Set (Normal)</button>
+        <div class="tftdle-controls-row">
+          <div class="tftdle-mode-toggle" id="tftdle-mode-toggle">
+            <button class="tftdle-toggle-btn active" data-pool="all">All Sets (Hard)</button>
+            <button class="tftdle-toggle-btn" data-pool="current">Current Set (Normal)</button>
+          </div>
+          <select id="tftdle-set-select" class="tftdle-set-select" aria-label="Filter by specific TFT set or half-set">
+            <option value="">Specific Set / Half-Set...</option>
+          </select>
+          <button id="tftdle-cb-toggle" class="tftdle-cb-toggle" type="button" aria-pressed="false">Colorblind Mode: Off</button>
+          <button id="tftdle-arrows-toggle" class="tftdle-cb-toggle tftdle-arrows-toggle on" type="button" aria-pressed="true">Hint Arrows: On</button>
         </div>
-        <select id="tftdle-set-select" class="tftdle-set-select" aria-label="Filter by specific TFT set or half-set">
-          <option value="">Specific Set / Half-Set...</option>
-        </select>
-        <button id="tftdle-cb-toggle" class="tftdle-cb-toggle" type="button" aria-pressed="false">Colorblind Mode: Off</button>
-        <button id="tftdle-arrows-toggle" class="tftdle-cb-toggle tftdle-arrows-toggle on" type="button" aria-pressed="true">Hint Arrows: On</button>
 
         <p id="tftdle-meta" class="tftdle-meta"></p>
       </div>
@@ -174,6 +176,6 @@
   </div><!-- /app -->
 
   <script src="app.js?v=10"></script>
-  <script src="tftdle.js?v=6"></script>
+  <script src="tftdle.js?v=7"></script>
 </body>
 </html>
