@@ -898,7 +898,11 @@ body::before {
   cursor: pointer;
   transition: background .15s;
 }
-.tftdle-ac-item:hover { background: rgba(251,191,36,.1); }
+.tftdle-ac-item:hover,
+.tftdle-ac-item.active {
+  background: rgba(251, 191, 36, 0.14);
+  outline: 1px solid rgba(251, 191, 36, 0.35);
+}
 .tftdle-ac-img {
   width: 32px;
   height: 32px;
@@ -1031,6 +1035,40 @@ body::before {
   margin-left: 4px;
   font-size: 1.05em;
 }
+#screen-tftdle.tftdle-hide-arrows .tftdle-hint-arrow {
+  display: none;
+}
+
+/* Specific Set / Half-Set selector */
+.tftdle-set-select {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 12px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  vertical-align: top;
+}
+.tftdle-set-select:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.tftdle-set-select.active {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: rgba(251, 191, 36, 0.14);
+}
+.tftdle-set-select option {
+  background: #12131a;
+  color: var(--text-primary);
+}
 
 /* Colorblind Mode toggle button */
 .tftdle-cb-toggle {
@@ -1058,6 +1096,11 @@ body::before {
   background: rgba(0, 114, 178, 0.25);
   border-color: #0072B2;
   color: #cfe8ff;
+}
+.tftdle-arrows-toggle.on {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
 }
 
 /* Colorblind-safe high-contrast palette & non-color cues */
